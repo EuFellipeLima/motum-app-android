@@ -5,6 +5,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.animation.Crossfade
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
@@ -30,6 +31,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import dev.felima.motum.ui.theme.MotumTheme
 
 class MainActivity : ComponentActivity() {
@@ -140,10 +142,18 @@ fun MotumMainScreen() {
             }
         }
     ) { innerPadding ->
-        Text(
-            text = "Currently selected index: $selectedIndex",
-            modifier = Modifier.padding(innerPadding)
-        )
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+        ) {
+            when(selectedIndex) {
+                0 -> Text("Vehicles Database Coming Soon...", modifier = Modifier.padding(16.dp))
+                1 -> Text("Engines Database Coming Soon...", modifier = Modifier.padding(16.dp))
+                2 -> Text("Platforms Database Coming Soon...", modifier = Modifier.padding(16.dp))
+                3 -> dev.felima.motum.ui.screens.SettingsScreen()
+            }
+        }
     }
 }
 
