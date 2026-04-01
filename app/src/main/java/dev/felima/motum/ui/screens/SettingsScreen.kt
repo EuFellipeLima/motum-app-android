@@ -92,63 +92,67 @@ fun SettingsScreen(
                 modifier = Modifier.padding(bottom = 8.dp)
             )
 
-            ElevatedCard(modifier = Modifier.fillMaxWidth()) {
+            ElevatedCard(
+                modifier = Modifier.fillMaxWidth(),
+                colors = CardDefaults.elevatedCardColors(
+                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
+                )
+            ) {
                 Column {
                     UnitListItem(
                         title = "Pressure",
                         currentValue = pressureUnit
                     ) { showPressureSheet = true }
-                    HorizontalDivider()
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                     UnitListItem(
                         title = "Power",
                         currentValue = powerUnit
                     ) { showPowerSheet = true }
-                    HorizontalDivider()
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                     UnitListItem(
                         title = "Torque",
                         currentValue = torqueUnit
                     ) { showTorqueSheet = true }
-                    HorizontalDivider()
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                     UnitListItem(
                         title = "Speed",
                         currentValue = speedUnit
                     ) { showSpeedSheet = true }
-                    HorizontalDivider()
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                     UnitListItem(
                         title = "Temperature",
                         currentValue = tempUnit
                     ) { showTempSheet = true }
-                    HorizontalDivider()
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                     UnitListItem(
                         title = "Weight",
                         currentValue = weightUnit
                     ) { showWeightSheet = true }
-                    HorizontalDivider()
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                     UnitListItem(
                         title = "Distance",
                         currentValue = distanceUnit
                     ) { showDistanceSheet = true }
-                    HorizontalDivider()
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                     UnitListItem(
                         title = "Dimensions",
                         currentValue = dimensionsUnit
                     ) { showDimensionsSheet = true }
-                    HorizontalDivider()
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                     UnitListItem(
                         title = "Displacement",
                         currentValue = displacementUnit
                     ) { showDisplacementSheet = true }
-                    HorizontalDivider()
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                     UnitListItem(
                         title = "Fuel Economy",
                         currentValue = economyUnit
                     ) { showEconomySheet = true }
-                    HorizontalDivider()
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                     UnitListItem(
                         title = "Volume",
                         currentValue = volumeUnit
                     ) { showVolumeSheet = true }
-                    HorizontalDivider()
                 }
             }
         }
@@ -161,11 +165,17 @@ fun SettingsScreen(
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier.padding(bottom = 8.dp)
             )
-            ElevatedCard(modifier = Modifier.fillMaxWidth()) {
+            ElevatedCard(
+                modifier = Modifier.fillMaxWidth(),
+                colors = CardDefaults.elevatedCardColors(
+                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
+                )
+            ) {
                 ListItem(
                     headlineContent = { Text("About Motum") },
                     supportingContent = { Text("Version 0.2.0-alpha") },
                     leadingContent = { Icon(Icons.Outlined.Info, contentDescription = "Info") },
+                    colors = ListItemDefaults.colors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
                     modifier = Modifier.clickable { /* TODO: Open dialog with dev name */ }
                 )
             }
@@ -826,6 +836,7 @@ fun UnitListItem(title: String, currentValue: String, onClick: () -> Unit) {
                 fontWeight = FontWeight.Medium
             )
         },
+        colors = ListItemDefaults.colors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
         modifier = Modifier.clickable(onClick = onClick)
     )
 }
