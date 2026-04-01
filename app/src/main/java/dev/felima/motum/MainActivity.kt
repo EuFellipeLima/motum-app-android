@@ -14,19 +14,29 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountTree
 import androidx.compose.material.icons.filled.Build
+import androidx.compose.material.icons.filled.CloudDone
+import androidx.compose.material.icons.filled.CloudDownload
 import androidx.compose.material.icons.filled.DirectionsCar
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.outlined.AccountTree
+import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Build
 import androidx.compose.material.icons.outlined.DirectionsCar
+import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material.icons.filled.Sync
+import androidx.compose.material3.CenterAlignedTopAppBar
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -34,9 +44,13 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import dev.felima.motum.ui.theme.MotumTheme
 
 class MainActivity : ComponentActivity() {
@@ -76,7 +90,13 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+enum class UpdateStatus {
+    IDLE, AVAILABLE, DOWNLOADING, READY_TO_INSTALL
+}
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalMaterial3Api::class,
+    ExperimentalMaterial3Api::class
+)
 @Composable
 fun MotumMainScreen(
     currentTheme: Int,
@@ -84,93 +104,95 @@ fun MotumMainScreen(
     onTabChange: (Int) -> Unit,
     onThemeChange: (Int) -> Unit
 ) {
+    val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
+    val tabTitles = listOf("Vehicles", "Engines", "Platforms", "Settings")
+
+    var updateStatus by remember { mutableStateOf(UpdateStatus.AVAILABLE) }
+
     Scaffold(
         modifier = Modifier.fillMaxSize(),
+        topBar = {
+            CenterAlignedTopAppBar(
+                title = {
+                    Text(
+                        text = "MOTUM",
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.ExtraBold,
+                        letterSpacing = 4.sp,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                },
+                actions = {
+                    // TODO: Implement database updates system
+                    when (updateStatus) {
+                        UpdateStatus.AVAILABLE -> {
+                            IconButton(onClick = { /* TODO: Open Update Modal */
+                                updateStatus = UpdateStatus.DOWNLOADING // Simulation
+                            }) {
+                                Icon(Icons.Default.CloudDownload, "Update Available", tint = MaterialTheme.colorScheme.tertiary)
+                            }
+                        }
+                        UpdateStatus.DOWNLOADING -> {
+                            IconButton(onClick = { /* TODO: Open Modal with Progress */ }) {
+                                Icon(Icons.Default.Sync, "Downloading...", tint = MaterialTheme.colorScheme.secondary)
+                            }
+                        }
+                        UpdateStatus.READY_TO_INSTALL -> {
+                            IconButton(onClick = { /* TODO: Open Done Modal */ }) {
+                                Icon(Icons.Default.CloudDone, "Ready!", tint = Color(0xFF4CAF50))
+                            }
+                        }
+                        UpdateStatus.IDLE -> { /* Nothing */ }
+                    }
+                },
+                scrollBehavior = scrollBehavior,
+                colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.surface,
+                    scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainer
+                )
+            )
+        },
         bottomBar = {
             NavigationBar {
                 NavigationBarItem(
                     selected = selectedTab == 0,
                     onClick = { onTabChange(0) },
                     icon = {
-                        Crossfade(
-                            targetState = selectedTab == 0,
-                            animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
-                            label = "VehiclesIconAnimation"
-                        ) { isSelected ->
-                            Icon(
-                                imageVector = if(isSelected) {
-                                    Icons.Filled.DirectionsCar
-                                } else {
-                                    Icons.Outlined.DirectionsCar
-                                },
-                                contentDescription = "Vehicles"
-                            )
+                        Crossfade(targetState = selectedTab == 0, label = "VehiclesIconAnimation") { isSelected ->
+                            Icon(if (isSelected) Icons.Filled.DirectionsCar else Icons.Outlined.DirectionsCar, "Vehicles")
                         }
                     },
-                    label = { Text(text = "Vehicles") }
+                    label = { Text("Vehicles") }
                 )
                 NavigationBarItem(
                     selected = selectedTab == 1,
                     onClick = { onTabChange(1) },
                     icon = {
-                        Crossfade(
-                            targetState = selectedTab == 1,
-                            animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
-                            label = "EnginesIconAnimation"
-                        ) { isSelected ->
-                            Icon(
-                                imageVector = if(isSelected) {
-                                    Icons.Filled.Build
-                                } else {
-                                    Icons.Outlined.Build
-                                },
-                                contentDescription = "Engines"
-                            )
+                        Crossfade(targetState = selectedTab == 1, label = "EnginesIconAnimation") { isSelected ->
+                            Icon(if (isSelected) Icons.Filled.Build else Icons.Outlined.Build, "Engines")
                         }
                     },
-                    label = { Text(text = "Engines") }
+                    label = { Text("Engines") }
                 )
                 NavigationBarItem(
                     selected = selectedTab == 2,
                     onClick = { onTabChange(2) },
                     icon = {
-                        Crossfade(
-                            targetState = selectedTab == 2,
-                            animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
-                            label = "PlatformsIconAnimation"
-                        ) { isSelected ->
-                            Icon(
-                                imageVector = if(isSelected) {
-                                    Icons.Filled.AccountTree
-                                } else {
-                                    Icons.Outlined.AccountTree
-                                },
-                                contentDescription = "Platforms"
-                            )
+                        Crossfade(targetState = selectedTab == 2, label = "PlatformsIconAnimation") { isSelected ->
+                            Icon(if (isSelected) Icons.Filled.AccountTree else Icons.Outlined.AccountTree, "Platforms")
                         }
                     },
-                    label = { Text(text = "Platforms") }
+                    label = { Text("Platforms") }
                 )
                 NavigationBarItem(
                     selected = selectedTab == 3,
                     onClick = { onTabChange(3) },
                     icon = {
-                        Crossfade(
-                            targetState = selectedTab == 3,
-                            animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
-                            label = "SettingsIconAnimation"
-                        ) { isSelected ->
-                            Icon(
-                                imageVector = if(isSelected) {
-                                    Icons.Filled.Settings
-                                } else {
-                                    Icons.Outlined.Settings
-                                },
-                                contentDescription = "Settings"
-                            )
+                        Crossfade(targetState = selectedTab == 3, label = "SettingsIconAnimation") { isSelected ->
+                            Icon(if (isSelected) Icons.Filled.Settings else Icons.Outlined.Settings, "Settings")
                         }
                     },
-                    label = { Text(text = "Settings") }
+                    label = { Text("Settings") }
                 )
             }
         }
@@ -179,6 +201,7 @@ fun MotumMainScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
+                .nestedScroll(scrollBehavior.nestedScrollConnection)
         ) {
             when(selectedTab) {
                 0 -> Text("Vehicles Database Coming Soon...", modifier = Modifier.padding(16.dp))
