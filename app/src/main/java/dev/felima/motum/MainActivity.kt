@@ -1,10 +1,13 @@
 package dev.felima.motum
 
+import android.content.Context
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -26,8 +29,10 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
@@ -39,8 +44,33 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            MotumTheme {
-                MotumMainScreen()
+            val prefs = getSharedPreferences("motum_prefs", Context.MODE_PRIVATE)
+
+            var themePref by remember { mutableStateOf(prefs.getInt("selected_theme", 0))  }
+            var currentTab by rememberSaveable { mutableIntStateOf(0) }
+
+            val isSystemDark = isSystemInDarkTheme()
+            val useDarkTheme = when (themePref) {
+                1 -> false
+                2 -> true
+                else -> isSystemDark
+            }
+            Crossfade(
+                targetState = useDarkTheme,
+                animationSpec = tween(500),
+                label = "ThemeTransition"
+            ) { animatedDarkTheme ->
+                MotumTheme(darkTheme = animatedDarkTheme) {
+                     MotumMainScreen(
+                         currentTheme = themePref,
+                         selectedTab = currentTab,
+                         onTabChange = { currentTab = it},
+                         onThemeChange = { newTheme ->
+                            themePref = newTheme
+                            prefs.edit().putInt("selected_theme", newTheme).apply()
+                        }
+                    )
+                }
             }
         }
     }
@@ -48,19 +78,22 @@ class MainActivity : ComponentActivity() {
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-fun MotumMainScreen() {
-    var selectedIndex by remember { mutableStateOf(0) }
-
+fun MotumMainScreen(
+    currentTheme: Int,
+    selectedTab: Int,
+    onTabChange: (Int) -> Unit,
+    onThemeChange: (Int) -> Unit
+) {
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         bottomBar = {
             NavigationBar {
                 NavigationBarItem(
-                    selected = selectedIndex == 0,
-                    onClick = { selectedIndex = 0 },
+                    selected = selectedTab == 0,
+                    onClick = { onTabChange(0) },
                     icon = {
                         Crossfade(
-                            targetState = selectedIndex == 0,
+                            targetState = selectedTab == 0,
                             animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
                             label = "VehiclesIconAnimation"
                         ) { isSelected ->
@@ -77,11 +110,11 @@ fun MotumMainScreen() {
                     label = { Text(text = "Vehicles") }
                 )
                 NavigationBarItem(
-                    selected = selectedIndex == 1,
-                    onClick = { selectedIndex = 1 },
+                    selected = selectedTab == 1,
+                    onClick = { onTabChange(1) },
                     icon = {
                         Crossfade(
-                            targetState = selectedIndex == 1,
+                            targetState = selectedTab == 1,
                             animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
                             label = "EnginesIconAnimation"
                         ) { isSelected ->
@@ -98,11 +131,11 @@ fun MotumMainScreen() {
                     label = { Text(text = "Engines") }
                 )
                 NavigationBarItem(
-                    selected = selectedIndex == 2,
-                    onClick = { selectedIndex = 2 },
+                    selected = selectedTab == 2,
+                    onClick = { onTabChange(2) },
                     icon = {
                         Crossfade(
-                            targetState = selectedIndex == 2,
+                            targetState = selectedTab == 2,
                             animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
                             label = "PlatformsIconAnimation"
                         ) { isSelected ->
@@ -119,11 +152,11 @@ fun MotumMainScreen() {
                     label = { Text(text = "Platforms") }
                 )
                 NavigationBarItem(
-                    selected = selectedIndex == 3,
-                    onClick = { selectedIndex = 3 },
+                    selected = selectedTab == 3,
+                    onClick = { onTabChange(3) },
                     icon = {
                         Crossfade(
-                            targetState = selectedIndex == 3,
+                            targetState = selectedTab == 3,
                             animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
                             label = "SettingsIconAnimation"
                         ) { isSelected ->
@@ -147,11 +180,14 @@ fun MotumMainScreen() {
                 .fillMaxSize()
                 .padding(innerPadding)
         ) {
-            when(selectedIndex) {
+            when(selectedTab) {
                 0 -> Text("Vehicles Database Coming Soon...", modifier = Modifier.padding(16.dp))
                 1 -> Text("Engines Database Coming Soon...", modifier = Modifier.padding(16.dp))
                 2 -> Text("Platforms Database Coming Soon...", modifier = Modifier.padding(16.dp))
-                3 -> dev.felima.motum.ui.screens.SettingsScreen()
+                3 -> dev.felima.motum.ui.screens.SettingsScreen(
+                    currentTheme = currentTheme,
+                    onThemeChange = onThemeChange
+                )
             }
         }
     }
@@ -161,6 +197,11 @@ fun MotumMainScreen() {
 @Composable
 fun GreetingPreview() {
     MotumTheme {
-        MotumMainScreen()
+        MotumMainScreen(
+            currentTheme = 0,
+            selectedTab = 0,
+            onTabChange = {},
+            onThemeChange = {}
+        )
     }
 }

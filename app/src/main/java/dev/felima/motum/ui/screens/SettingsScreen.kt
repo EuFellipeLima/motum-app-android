@@ -16,11 +16,13 @@ import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalMaterial3Api::class)
 @Composable
-fun SettingsScreen() {
+fun SettingsScreen(
+    currentTheme: Int,
+    onThemeChange: (Int) -> Unit
+) {
     val context = LocalContext.current
     val prefs = remember { context.getSharedPreferences("motum_prefs", android.content.Context.MODE_PRIVATE) }
 
-    var selectedTheme by remember { mutableIntStateOf(prefs.getInt("selected_theme", 0)) }
     var themeOptions = listOf("System", "Light", "Dark")
 
     var pressureUnit by remember { mutableStateOf(prefs.getString("pressure_unit", "Default (bar)") ?: "Default (bar)") }
@@ -71,10 +73,9 @@ fun SettingsScreen() {
                             count = themeOptions.size
                         ),
                         onClick = {
-                            selectedTheme = index
-                            prefs.edit().putInt("selected_theme", index).apply()
+                            onThemeChange(index)
                         },
-                        selected = index == selectedTheme
+                        selected = index == currentTheme,
                     ) {
                         Text(label)
                     }
@@ -163,7 +164,7 @@ fun SettingsScreen() {
             ElevatedCard(modifier = Modifier.fillMaxWidth()) {
                 ListItem(
                     headlineContent = { Text("About Motum") },
-                    supportingContent = { Text("Version 0.1.0-alpha") },
+                    supportingContent = { Text("Version 0.2.0-alpha") },
                     leadingContent = { Icon(Icons.Outlined.Info, contentDescription = "Info") },
                     modifier = Modifier.clickable { /* TODO: Open dialog with dev name */ }
                 )
