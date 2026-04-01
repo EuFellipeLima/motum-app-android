@@ -186,640 +186,154 @@ fun SettingsScreen(
 
     // Pressure Unit Modal
     if (showPressureSheet) {
-        ModalBottomSheet(
-            onDismissRequest = { showPressureSheet = false },
-            sheetState = sheetState,
-            shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
-        ) {
-            Column(modifier = Modifier.padding(16.dp).padding(bottom = 32.dp)) {
-                Text(
-                    text = "Pressure Unit",
-                    style = MaterialTheme.typography.titleLarge,
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.padding(bottom = 16.dp),
-                    fontWeight = FontWeight.Bold
-                )
-
-                Surface(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(16.dp),
-                    color = MaterialTheme.colorScheme.surfaceContainerHighest,
-                    tonalElevation = 2.dp
-                ) {
-                    Column {
-                        val options = listOf("Default (bar)", "bar", "psi", "kPa")
-                        options.forEachIndexed { index, unit ->
-                            ListItem(
-                                headlineContent = { Text(unit) },
-                                leadingContent = {
-                                    RadioButton(
-                                        selected = (pressureUnit == unit),
-                                        onClick = null
-                                    )
-                                },
-                                colors = ListItemDefaults.colors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
-                                modifier = Modifier.clickable {
-                                    scope.launch { sheetState.hide() }.invokeOnCompletion {
-                                        if (!sheetState.isVisible) {
-                                            pressureUnit = unit
-                                            prefs.edit().putString("pressure_unit", unit).apply()
-                                            showPressureSheet = false
-                                        }
-                                    }
-                                }
-                            )
-                            if (index < options.lastIndex) {
-                                HorizontalDivider(
-                                    modifier = Modifier.padding(horizontal = 16.dp),
-                                    thickness = 0.5.dp,
-                                    color = MaterialTheme.colorScheme.outlineVariant
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-        }
+        GenericUnitModal(
+            title = "Pressure Unit",
+            currentSelection = pressureUnit,
+            options = listOf("Default (bar)", "bar", "kPa", "psi"),
+            onOptionSelected = {
+                pressureUnit = it
+                prefs.edit().putString("pressure_unit", it).apply()
+            },
+            onDismiss = { showPressureSheet = false },
+        )
     }
 
     // Power Unit Modal
     if (showPowerSheet) {
-        ModalBottomSheet(
-            onDismissRequest = { showPowerSheet = false },
-            sheetState = sheetState,
-            shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
-        ) {
-            Column(modifier = Modifier.padding(16.dp).padding(bottom = 32.dp)) {
-                Text(
-                    text = "Power Unit",
-                    style = MaterialTheme.typography.titleLarge,
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.padding(bottom = 16.dp),
-                    fontWeight = FontWeight.Bold
-                )
-
-                Surface(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(16.dp),
-                    color = MaterialTheme.colorScheme.surfaceContainerHighest,
-                    tonalElevation = 2.dp
-                ) {
-                    Column {
-                        val options = listOf("Default (cv)", "cv", "hp", "kW")
-                        options.forEachIndexed { index, unit ->
-                            ListItem(
-                                headlineContent = { Text(unit) },
-                                leadingContent = {
-                                    RadioButton(
-                                        selected = (powerUnit == unit),
-                                        onClick = null
-                                    )
-                                },
-                                colors = ListItemDefaults.colors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
-                                modifier = Modifier.clickable {
-                                    scope.launch { sheetState.hide() }.invokeOnCompletion {
-                                        if (!sheetState.isVisible) {
-                                            powerUnit = unit
-                                            prefs.edit().putString("power_unit", unit).apply()
-                                            showPowerSheet = false
-                                        }
-                                    }
-                                }
-                            )
-                            if (index < options.lastIndex) {
-                                HorizontalDivider(
-                                    modifier = Modifier.padding(horizontal = 16.dp),
-                                    thickness = 0.5.dp,
-                                    color = MaterialTheme.colorScheme.outlineVariant
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-        }
+        GenericUnitModal(
+            title = "Power Unit",
+            currentSelection = powerUnit,
+            options = listOf("Default (cv)", "cv", "hp", "kW"),
+            onOptionSelected = {
+                powerUnit = it
+                prefs.edit().putString("power_unit", it).apply()
+            },
+            onDismiss = { showPowerSheet = false },
+        )
     }
 
     // Torque Unit Modal
     if (showTorqueSheet) {
-        ModalBottomSheet(
-            onDismissRequest = { showTorqueSheet = false },
-            sheetState = sheetState,
-            shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
-        ) {
-            Column(modifier = Modifier.padding(16.dp).padding(bottom = 32.dp)) {
-                Text(
-                    text = "Torque Unit",
-                    style = MaterialTheme.typography.titleLarge,
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.padding(bottom = 16.dp),
-                    fontWeight = FontWeight.Bold
-                )
-
-                Surface(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(16.dp),
-                    color = MaterialTheme.colorScheme.surfaceContainerHighest,
-                    tonalElevation = 2.dp
-                ) {
-                    Column {
-                        val options = listOf("Default (kgfm)", "kgfm", "Nm", "lb-ft")
-                        options.forEachIndexed { index, unit ->
-                            ListItem(
-                                headlineContent = { Text(unit) },
-                                leadingContent = {
-                                    RadioButton(
-                                        selected = (torqueUnit == unit),
-                                        onClick = null
-                                    )
-                                },
-                                colors = ListItemDefaults.colors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
-                                modifier = Modifier.clickable {
-                                    scope.launch { sheetState.hide() }.invokeOnCompletion {
-                                        if (!sheetState.isVisible) {
-                                            torqueUnit = unit
-                                            prefs.edit().putString("torque_unit", unit).apply()
-                                            showTorqueSheet = false
-                                        }
-                                    }
-                                }
-                            )
-                            if (index < options.lastIndex) {
-                                HorizontalDivider(
-                                    modifier = Modifier.padding(horizontal = 16.dp),
-                                    thickness = 0.5.dp,
-                                    color = MaterialTheme.colorScheme.outlineVariant
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-        }
+        GenericUnitModal(
+            title = "Torque Unit",
+            currentSelection = torqueUnit,
+            options = listOf("Default (kgfm)", "kgfm", "Nm", "lb-ft"),
+            onOptionSelected = {
+                torqueUnit = it
+                prefs.edit().putString("torque_unit", it).apply()
+            },
+            onDismiss = { showTorqueSheet = false },
+        )
     }
 
     // Speed Unit Modal
     if (showSpeedSheet) {
-        ModalBottomSheet(
-            onDismissRequest = { showSpeedSheet = false },
-            sheetState = sheetState,
-            shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
-        ) {
-            Column(modifier = Modifier.padding(16.dp).padding(bottom = 32.dp)) {
-                Text(
-                    text = "Speed Unit",
-                    style = MaterialTheme.typography.titleLarge,
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.padding(bottom = 16.dp),
-                    fontWeight = FontWeight.Bold
-                )
-
-                Surface(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(16.dp),
-                    color = MaterialTheme.colorScheme.surfaceContainerHighest,
-                    tonalElevation = 2.dp
-                ) {
-                    Column {
-                        val options = listOf("Default (km/h)", "km/h", "mph")
-                        options.forEachIndexed { index, unit ->
-                            ListItem(
-                                headlineContent = { Text(unit) },
-                                leadingContent = {
-                                    RadioButton(
-                                        selected = (speedUnit == unit),
-                                        onClick = null
-                                    )
-                                },
-                                colors = ListItemDefaults.colors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
-                                modifier = Modifier.clickable {
-                                    scope.launch { sheetState.hide() }.invokeOnCompletion {
-                                        if (!sheetState.isVisible) {
-                                            speedUnit = unit
-                                            prefs.edit().putString("speed_unit", unit).apply()
-                                            showSpeedSheet = false
-                                        }
-                                    }
-                                }
-                            )
-                            if (index < options.lastIndex) {
-                                HorizontalDivider(
-                                    modifier = Modifier.padding(horizontal = 16.dp),
-                                    thickness = 0.5.dp,
-                                    color = MaterialTheme.colorScheme.outlineVariant
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-        }
+        GenericUnitModal(
+            title = "Speed Unit",
+            currentSelection = speedUnit,
+            options = listOf("Default (km/h)", "km/h", "mph"),
+            onOptionSelected = {
+                speedUnit = it
+                prefs.edit().putString("speed_unit", it).apply()
+            },
+            onDismiss = { showSpeedSheet = false },
+        )
     }
 
-    // Temperature Unit Modal
+    // Temp Unit Modal
     if (showTempSheet) {
-        ModalBottomSheet(
-            onDismissRequest = { showTempSheet = false },
-            sheetState = sheetState,
-            shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
-        ) {
-            Column(modifier = Modifier.padding(16.dp).padding(bottom = 32.dp)) {
-                Text(
-                    text = "Temperature Unit",
-                    style = MaterialTheme.typography.titleLarge,
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.padding(bottom = 16.dp),
-                    fontWeight = FontWeight.Bold
-                )
-
-                Surface(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(16.dp),
-                    color = MaterialTheme.colorScheme.surfaceContainerHighest,
-                    tonalElevation = 2.dp
-                ) {
-                    Column {
-                        val options = listOf("Default (°C)", "°C", "°F")
-                        options.forEachIndexed { index, unit ->
-                            ListItem(
-                                headlineContent = { Text(unit) },
-                                leadingContent = {
-                                    RadioButton(
-                                        selected = (tempUnit == unit),
-                                        onClick = null
-                                    )
-                                },
-                                colors = ListItemDefaults.colors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
-                                modifier = Modifier.clickable {
-                                    scope.launch { sheetState.hide() }.invokeOnCompletion {
-                                        if (!sheetState.isVisible) {
-                                            tempUnit = unit
-                                            prefs.edit().putString("temp_unit", unit).apply()
-                                            showTempSheet = false
-                                        }
-                                    }
-                                }
-                            )
-                            if (index < options.lastIndex) {
-                                HorizontalDivider(
-                                    modifier = Modifier.padding(horizontal = 16.dp),
-                                    thickness = 0.5.dp,
-                                    color = MaterialTheme.colorScheme.outlineVariant
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-        }
+        GenericUnitModal(
+            title = "Temperature Unit",
+            currentSelection = tempUnit,
+            options = listOf("Default (°C)", "°C", "°F"),
+            onOptionSelected = {
+                tempUnit = it
+                prefs.edit().putString("temp_unit", it).apply()
+            },
+            onDismiss = { showTempSheet = false },
+        )
     }
 
     // Weight Unit Modal
     if (showWeightSheet) {
-        ModalBottomSheet(
-            onDismissRequest = { showWeightSheet = false },
-            sheetState = sheetState,
-            shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
-        ) {
-            Column(modifier = Modifier.padding(16.dp).padding(bottom = 32.dp)) {
-                Text(
-                    text = "Weight Unit",
-                    style = MaterialTheme.typography.titleLarge,
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.padding(bottom = 16.dp),
-                    fontWeight = FontWeight.Bold
-                )
-
-                Surface(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(16.dp),
-                    color = MaterialTheme.colorScheme.surfaceContainerHighest,
-                    tonalElevation = 2.dp
-                ) {
-                    Column {
-                        val options = listOf("Default (kg)", "kg", "lbs")
-                        options.forEachIndexed { index, unit ->
-                            ListItem(
-                                headlineContent = { Text(unit) },
-                                leadingContent = {
-                                    RadioButton(
-                                        selected = (weightUnit == unit),
-                                        onClick = null
-                                    )
-                                },
-                                colors = ListItemDefaults.colors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
-                                modifier = Modifier.clickable {
-                                    scope.launch { sheetState.hide() }.invokeOnCompletion {
-                                        if (!sheetState.isVisible) {
-                                            weightUnit = unit
-                                            prefs.edit().putString("weight_unit", unit).apply()
-                                            showWeightSheet = false
-                                        }
-                                    }
-                                }
-                            )
-                            if (index < options.lastIndex) {
-                                HorizontalDivider(
-                                    modifier = Modifier.padding(horizontal = 16.dp),
-                                    thickness = 0.5.dp,
-                                    color = MaterialTheme.colorScheme.outlineVariant
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-        }
+        GenericUnitModal(
+            title = "Weight Unit",
+            currentSelection = weightUnit,
+            options = listOf("Default (kg)", "kg", "lbs"),
+            onOptionSelected = {
+                weightUnit = it
+                prefs.edit().putString("weight_unit", it).apply()
+            },
+            onDismiss = { showWeightSheet = false },
+        )
     }
 
     // Distance Unit Modal
     if (showDistanceSheet) {
-        ModalBottomSheet(
-            onDismissRequest = { showDistanceSheet = false },
-            sheetState = sheetState,
-            shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
-        ) {
-            Column(modifier = Modifier.padding(16.dp).padding(bottom = 32.dp)) {
-                Text(
-                    text = "Distance Unit",
-                    style = MaterialTheme.typography.titleLarge,
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.padding(bottom = 16.dp),
-                    fontWeight = FontWeight.Bold
-                )
-
-                Surface(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(16.dp),
-                    color = MaterialTheme.colorScheme.surfaceContainerHighest,
-                    tonalElevation = 2.dp
-                ) {
-                    Column {
-                        val options = listOf("Default (km)", "km", "mi")
-                        options.forEachIndexed { index, unit ->
-                            ListItem(
-                                headlineContent = { Text(unit) },
-                                leadingContent = {
-                                    RadioButton(
-                                        selected = (distanceUnit == unit),
-                                        onClick = null
-                                    )
-                                },
-                                colors = ListItemDefaults.colors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
-                                modifier = Modifier.clickable {
-                                    scope.launch { sheetState.hide() }.invokeOnCompletion {
-                                        if (!sheetState.isVisible) {
-                                            distanceUnit = unit
-                                            prefs.edit().putString("distance_unit", unit).apply()
-                                            showDistanceSheet = false
-                                        }
-                                    }
-                                }
-                            )
-                            if (index < options.lastIndex) {
-                                HorizontalDivider(
-                                    modifier = Modifier.padding(horizontal = 16.dp),
-                                    thickness = 0.5.dp,
-                                    color = MaterialTheme.colorScheme.outlineVariant
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-        }
+        GenericUnitModal(
+            title = "Distance Unit",
+            currentSelection = distanceUnit,
+            options = listOf("Default (km)", "km", "mi"),
+            onOptionSelected = {
+                distanceUnit = it
+                prefs.edit().putString("distance_unit", it).apply()
+            },
+            onDismiss = { showDistanceSheet = false },
+        )
     }
 
     // Dimensions Unit Modal
     if (showDimensionsSheet) {
-        ModalBottomSheet(
-            onDismissRequest = { showDimensionsSheet = false },
-            sheetState = sheetState,
-            shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
-        ) {
-            Column(modifier = Modifier.padding(16.dp).padding(bottom = 32.dp)) {
-                Text(
-                    text = "Dimensions Unit",
-                    style = MaterialTheme.typography.titleLarge,
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.padding(bottom = 16.dp),
-                    fontWeight = FontWeight.Bold
-                )
-
-                Surface(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(16.dp),
-                    color = MaterialTheme.colorScheme.surfaceContainerHighest,
-                    tonalElevation = 2.dp
-                ) {
-                    Column {
-                        val options = listOf("Default (mm)", "mm", "cm", "m", "in", "ft")
-                        options.forEachIndexed { index, unit ->
-                            ListItem(
-                                headlineContent = { Text(unit) },
-                                leadingContent = {
-                                    RadioButton(
-                                        selected = (dimensionsUnit == unit),
-                                        onClick = null
-                                    )
-                                },
-                                colors = ListItemDefaults.colors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
-                                modifier = Modifier.clickable {
-                                    scope.launch { sheetState.hide() }.invokeOnCompletion {
-                                        if (!sheetState.isVisible) {
-                                            dimensionsUnit = unit
-                                            prefs.edit().putString("dimensions_unit", unit).apply()
-                                            showDimensionsSheet = false
-                                        }
-                                    }
-                                }
-                            )
-                            if (index < options.lastIndex) {
-                                HorizontalDivider(
-                                    modifier = Modifier.padding(horizontal = 16.dp),
-                                    thickness = 0.5.dp,
-                                    color = MaterialTheme.colorScheme.outlineVariant
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-        }
+        GenericUnitModal(
+            title = "Dimensions Unit",
+            currentSelection = dimensionsUnit,
+            options = listOf("Default (mm)", "mm", "cm", "m", "in", "ft"),
+            onOptionSelected = {
+                dimensionsUnit = it
+                prefs.edit().putString("dimensions_unit", it).apply()
+            },
+            onDismiss = { showDimensionsSheet = false },
+        )
     }
-
     // Displacement Unit Modal
     if (showDisplacementSheet) {
-        ModalBottomSheet(
-            onDismissRequest = { showDisplacementSheet = false },
-            sheetState = sheetState,
-            shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
-        ) {
-            Column(modifier = Modifier.padding(16.dp).padding(bottom = 32.dp)) {
-                Text(
-                    text = "Displacement Unit",
-                    style = MaterialTheme.typography.titleLarge,
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.padding(bottom = 16.dp),
-                    fontWeight = FontWeight.Bold
-                )
-
-                Surface(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(16.dp),
-                    color = MaterialTheme.colorScheme.surfaceContainerHighest,
-                    tonalElevation = 2.dp
-                ) {
-                    Column {
-                        val options = listOf("Default (cm³)", "cm³", "L", "cu-in")
-                        options.forEachIndexed { index, unit ->
-                            ListItem(
-                                headlineContent = { Text(unit) },
-                                leadingContent = {
-                                    RadioButton(
-                                        selected = (displacementUnit == unit),
-                                        onClick = null
-                                    )
-                                },
-                                colors = ListItemDefaults.colors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
-                                modifier = Modifier.clickable {
-                                    scope.launch { sheetState.hide() }.invokeOnCompletion {
-                                        if (!sheetState.isVisible) {
-                                            displacementUnit = unit
-                                            prefs.edit().putString("displacement_unit", unit).apply()
-                                            showDisplacementSheet = false
-                                        }
-                                    }
-                                }
-                            )
-                            if (index < options.lastIndex) {
-                                HorizontalDivider(
-                                    modifier = Modifier.padding(horizontal = 16.dp),
-                                    thickness = 0.5.dp,
-                                    color = MaterialTheme.colorScheme.outlineVariant
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-        }
+        GenericUnitModal(
+            title = "Displacement Unit",
+            currentSelection = displacementUnit,
+            options = listOf("Default (cm³)", "cm³", "L", "cu-in"),
+            onOptionSelected = {
+                displacementUnit = it
+                prefs.edit().putString("displacement_unit", it).apply()
+            },
+            onDismiss = { showDisplacementSheet = false },
+        )
     }
 
     // Fuel Economy Unit Modal
     if (showEconomySheet) {
-        ModalBottomSheet(
-            onDismissRequest = { showEconomySheet = false },
-            sheetState = sheetState,
-            shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
-        ) {
-            Column(modifier = Modifier.padding(16.dp).padding(bottom = 32.dp)) {
-                Text(
-                    text = "Fuel Economy Unit",
-                    style = MaterialTheme.typography.titleLarge,
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.padding(bottom = 16.dp),
-                    fontWeight = FontWeight.Bold
-                )
-
-                Surface(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(16.dp),
-                    color = MaterialTheme.colorScheme.surfaceContainerHighest,
-                    tonalElevation = 2.dp
-                ) {
-                    Column {
-                        val options = listOf("Default (km/l)", "km/l", "L/100km", "mpg (US)", "mpg (UK)")
-                        options.forEachIndexed { index, unit ->
-                            ListItem(
-                                headlineContent = { Text(unit) },
-                                leadingContent = {
-                                    RadioButton(
-                                        selected = (economyUnit == unit),
-                                        onClick = null
-                                    )
-                                },
-                                colors = ListItemDefaults.colors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
-                                modifier = Modifier.clickable {
-                                    scope.launch { sheetState.hide() }.invokeOnCompletion {
-                                        if (!sheetState.isVisible) {
-                                            economyUnit = unit
-                                            prefs.edit().putString("economy_unit", unit).apply()
-                                            showEconomySheet = false
-                                        }
-                                    }
-                                }
-                            )
-                            if (index < options.lastIndex) {
-                                HorizontalDivider(
-                                    modifier = Modifier.padding(horizontal = 16.dp),
-                                    thickness = 0.5.dp,
-                                    color = MaterialTheme.colorScheme.outlineVariant
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-        }
+        GenericUnitModal(
+            title = "Fuel Economy Unit",
+            currentSelection = economyUnit,
+            options = listOf("Default (km/l)", "km/l", "L/100km", "mpg (US)", "mpg (UK)"),
+            onOptionSelected = {
+                economyUnit = it
+                prefs.edit().putString("economy_unit", it).apply()
+            },
+            onDismiss = { showEconomySheet = false },
+        )
     }
-
     // Volume Unit Modal
     if (showVolumeSheet) {
-        ModalBottomSheet(
-            onDismissRequest = { showVolumeSheet = false },
-            sheetState = sheetState,
-            shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
-        ) {
-            Column(modifier = Modifier.padding(16.dp).padding(bottom = 32.dp)) {
-                Text(
-                    text = "Volume Unit",
-                    style = MaterialTheme.typography.titleLarge,
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.padding(bottom = 16.dp),
-                    fontWeight = FontWeight.Bold
-                )
-
-                Surface(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(16.dp),
-                    color = MaterialTheme.colorScheme.surfaceContainerHighest,
-                    tonalElevation = 2.dp
-                ) {
-                    Column {
-                        val options = listOf("Default (L)", "L", "US gal", "UK gal")
-                        options.forEachIndexed { index, unit ->
-                            ListItem(
-                                headlineContent = { Text(unit) },
-                                leadingContent = {
-                                    RadioButton(
-                                        selected = (volumeUnit == unit),
-                                        onClick = null
-                                    )
-                                },
-                                colors = ListItemDefaults.colors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
-                                modifier = Modifier.clickable {
-                                    scope.launch { sheetState.hide() }.invokeOnCompletion {
-                                        if (!sheetState.isVisible) {
-                                            volumeUnit = unit
-                                            prefs.edit().putString("volume_unit", unit).apply()
-                                            showVolumeSheet = false
-                                        }
-                                    }
-                                }
-                            )
-                            if (index < options.lastIndex) {
-                                HorizontalDivider(
-                                    modifier = Modifier.padding(horizontal = 16.dp),
-                                    thickness = 0.5.dp,
-                                    color = MaterialTheme.colorScheme.outlineVariant
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-        }
+        GenericUnitModal(
+            title = "Volume Unit",
+            currentSelection = volumeUnit,
+            options = listOf("Default (L)", "L", "US gal", "UK gal"),
+            onOptionSelected = {
+                volumeUnit = it
+                prefs.edit().putString("volume_unit", it).apply()
+            },
+            onDismiss = { showVolumeSheet = false },
+        )
     }
 
 
@@ -839,4 +353,70 @@ fun UnitListItem(title: String, currentValue: String, onClick: () -> Unit) {
         colors = ListItemDefaults.colors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
         modifier = Modifier.clickable(onClick = onClick)
     )
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun GenericUnitModal(
+    title: String,
+    currentSelection: String,
+    options: List<String>,
+    onOptionSelected: (String) -> Unit,
+    onDismiss: () -> Unit
+) {
+    val sheetState = rememberModalBottomSheetState()
+    val scope = rememberCoroutineScope()
+
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = sheetState,
+        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
+    ) {
+        Column(modifier = Modifier.padding(16.dp).padding(bottom = 32.dp)) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleLarge,
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.padding(bottom = 16.dp),
+                fontWeight = FontWeight.Bold
+            )
+
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(16.dp),
+                color = MaterialTheme.colorScheme.surfaceContainerHighest,
+                tonalElevation = 2.dp
+            ) {
+                Column {
+                    options.forEachIndexed { index, unit ->
+                        ListItem(
+                            headlineContent = { Text(unit) },
+                            leadingContent = {
+                                RadioButton(
+                                    selected = (currentSelection == unit),
+                                    onClick = null
+                                )
+                            },
+                            colors = ListItemDefaults.colors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
+                            modifier = Modifier.clickable {
+                                scope.launch { sheetState.hide() }.invokeOnCompletion {
+                                    if (!sheetState.isVisible) {
+                                        onOptionSelected(unit)
+                                        onDismiss()
+                                    }
+                                }
+                            }
+                        )
+                        if (index < options.lastIndex) {
+                            HorizontalDivider(
+                                modifier = Modifier.padding(horizontal = 16.dp),
+                                thickness = 0.5.dp,
+                                color = MaterialTheme.colorScheme.outlineVariant
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
 }
