@@ -47,6 +47,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -105,7 +106,6 @@ fun MotumMainScreen(
     onThemeChange: (Int) -> Unit
 ) {
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
-    val tabTitles = listOf("Vehicles", "Engines", "Platforms", "Settings")
 
     var updateStatus by remember { mutableStateOf(UpdateStatus.AVAILABLE) }
 
@@ -115,7 +115,7 @@ fun MotumMainScreen(
             CenterAlignedTopAppBar(
                 title = {
                     Text(
-                        text = "MOTUM",
+                        text = stringResource(id = R.string.app_title_caps),
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.ExtraBold,
                         letterSpacing = 4.sp,
@@ -162,7 +162,7 @@ fun MotumMainScreen(
                             Icon(if (isSelected) Icons.Filled.DirectionsCar else Icons.Outlined.DirectionsCar, "Vehicles")
                         }
                     },
-                    label = { Text("Vehicles") }
+                    label = { Text(stringResource(id = R.string.tab_vehicles)) }
                 )
                 NavigationBarItem(
                     selected = selectedTab == 1,
@@ -172,7 +172,7 @@ fun MotumMainScreen(
                             Icon(if (isSelected) Icons.Filled.Build else Icons.Outlined.Build, "Engines")
                         }
                     },
-                    label = { Text("Engines") }
+                    label = { Text(stringResource(id = R.string.tab_engines)) }
                 )
                 NavigationBarItem(
                     selected = selectedTab == 2,
@@ -182,7 +182,7 @@ fun MotumMainScreen(
                             Icon(if (isSelected) Icons.Filled.AccountTree else Icons.Outlined.AccountTree, "Platforms")
                         }
                     },
-                    label = { Text("Platforms") }
+                    label = { Text(stringResource(id = R.string.tab_platforms)) }
                 )
                 NavigationBarItem(
                     selected = selectedTab == 3,
@@ -192,7 +192,7 @@ fun MotumMainScreen(
                             Icon(if (isSelected) Icons.Filled.Settings else Icons.Outlined.Settings, "Settings")
                         }
                     },
-                    label = { Text("Settings") }
+                    label = { Text(stringResource(id = R.string.tab_settings)) }
                 )
             }
         }
@@ -204,9 +204,9 @@ fun MotumMainScreen(
                 .nestedScroll(scrollBehavior.nestedScrollConnection)
         ) {
             when(selectedTab) {
-                0 -> Text("Vehicles Database Coming Soon...", modifier = Modifier.padding(16.dp))
-                1 -> Text("Engines Database Coming Soon...", modifier = Modifier.padding(16.dp))
-                2 -> Text("Platforms Database Coming Soon...", modifier = Modifier.padding(16.dp))
+                0 -> Text(stringResource(R.string.coming_soon_vehicles), modifier = Modifier.padding(16.dp))
+                1 -> Text(stringResource(R.string.coming_soon_engines), modifier = Modifier.padding(16.dp))
+                2 -> Text(stringResource(R.string.coming_soon_platforms), modifier = Modifier.padding(16.dp))
                 3 -> dev.felima.motum.ui.screens.SettingsScreen(
                     currentTheme = currentTheme,
                     onThemeChange = onThemeChange

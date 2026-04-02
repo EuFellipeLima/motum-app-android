@@ -10,8 +10,10 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import dev.felima.motum.R
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalMaterial3Api::class)
@@ -23,7 +25,9 @@ fun SettingsScreen(
     val context = LocalContext.current
     val prefs = remember { context.getSharedPreferences("motum_prefs", android.content.Context.MODE_PRIVATE) }
 
-    var themeOptions = listOf("System", "Light", "Dark")
+    var themeOptions = listOf(stringResource(id = R.string.theme_system),
+        stringResource(id = R.string.theme_light),
+        stringResource(id = R.string.theme_dark))
 
     var pressureUnit by remember { mutableStateOf(prefs.getString("pressure_unit", "Default (bar)") ?: "Default (bar)") }
     var powerUnit by remember { mutableStateOf(prefs.getString("power_unit", "Default (cv)") ?: "Default (cv)") }
@@ -59,7 +63,7 @@ fun SettingsScreen(
         // Theme
         item {
             Text(
-                text = "Appearance",
+                text = stringResource(R.string.settings_header_appearance),
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.primary,
                 fontWeight = FontWeight.Bold,
@@ -85,7 +89,7 @@ fun SettingsScreen(
         // Units
         item {
             Text(
-                text = "Units",
+                text = stringResource(R.string.settings_header_units),
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.primary,
                 fontWeight = FontWeight.Bold,
@@ -100,57 +104,57 @@ fun SettingsScreen(
             ) {
                 Column {
                     UnitListItem(
-                        title = "Pressure",
+                        title = stringResource(R.string.unit_pressure),
                         currentValue = pressureUnit
                     ) { showPressureSheet = true }
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                     UnitListItem(
-                        title = "Power",
+                        title = stringResource(R.string.unit_power),
                         currentValue = powerUnit
                     ) { showPowerSheet = true }
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                     UnitListItem(
-                        title = "Torque",
+                        title = stringResource(R.string.unit_torque),
                         currentValue = torqueUnit
                     ) { showTorqueSheet = true }
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                     UnitListItem(
-                        title = "Speed",
+                        title = stringResource(R.string.unit_speed),
                         currentValue = speedUnit
                     ) { showSpeedSheet = true }
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                     UnitListItem(
-                        title = "Temperature",
+                        title = stringResource(R.string.unit_temperature),
                         currentValue = tempUnit
                     ) { showTempSheet = true }
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                     UnitListItem(
-                        title = "Weight",
+                        title = stringResource(R.string.unit_weight),
                         currentValue = weightUnit
                     ) { showWeightSheet = true }
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                     UnitListItem(
-                        title = "Distance",
+                        title = stringResource(R.string.unit_distance),
                         currentValue = distanceUnit
                     ) { showDistanceSheet = true }
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                     UnitListItem(
-                        title = "Dimensions",
+                        title = stringResource(R.string.unit_dimensions),
                         currentValue = dimensionsUnit
                     ) { showDimensionsSheet = true }
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                     UnitListItem(
-                        title = "Displacement",
+                        title = stringResource(R.string.unit_displacement),
                         currentValue = displacementUnit
                     ) { showDisplacementSheet = true }
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                     UnitListItem(
-                        title = "Fuel Economy",
+                        title = stringResource(R.string.unit_economy),
                         currentValue = economyUnit
                     ) { showEconomySheet = true }
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                     UnitListItem(
-                        title = "Volume",
+                        title = stringResource(R.string.unit_volume),
                         currentValue = volumeUnit
                     ) { showVolumeSheet = true }
                 }
@@ -159,7 +163,7 @@ fun SettingsScreen(
         // About
         item {
             Text(
-                text = "About",
+                text = stringResource(R.string.settings_header_about),
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.primary,
                 fontWeight = FontWeight.Bold,
@@ -172,8 +176,8 @@ fun SettingsScreen(
                 )
             ) {
                 ListItem(
-                    headlineContent = { Text("About Motum") },
-                    supportingContent = { Text("Version 0.2.0-alpha") },
+                    headlineContent = { Text(stringResource(id = R.string.about_title, stringResource(id = R.string.app_name))) },
+                    supportingContent = { Text(stringResource(id = R.string.about_version, "0.2.0-alpha")) },
                     leadingContent = { Icon(Icons.Outlined.Info, contentDescription = "Info") },
                     colors = ListItemDefaults.colors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
                     modifier = Modifier.clickable { /* TODO: Open dialog with dev name */ }
@@ -187,9 +191,11 @@ fun SettingsScreen(
     // Pressure Unit Modal
     if (showPressureSheet) {
         GenericUnitModal(
-            title = "Pressure Unit",
+            title = stringResource(R.string.unit_pressure),
             currentSelection = pressureUnit,
-            options = listOf("Default (bar)", "bar", "kPa", "psi"),
+            options = listOf(
+                stringResource(R.string.unit_default_format, "bar"),
+                "bar", "kPa", "psi"),
             onOptionSelected = {
                 pressureUnit = it
                 prefs.edit().putString("pressure_unit", it).apply()
@@ -201,9 +207,11 @@ fun SettingsScreen(
     // Power Unit Modal
     if (showPowerSheet) {
         GenericUnitModal(
-            title = "Power Unit",
+            title = stringResource(R.string.unit_power),
             currentSelection = powerUnit,
-            options = listOf("Default (cv)", "cv", "hp", "kW"),
+            options = listOf(
+                stringResource(R.string.unit_default_format, "cv"),
+                "cv", "hp", "kW"),
             onOptionSelected = {
                 powerUnit = it
                 prefs.edit().putString("power_unit", it).apply()
@@ -215,9 +223,11 @@ fun SettingsScreen(
     // Torque Unit Modal
     if (showTorqueSheet) {
         GenericUnitModal(
-            title = "Torque Unit",
+            title = stringResource(R.string.unit_torque),
             currentSelection = torqueUnit,
-            options = listOf("Default (kgfm)", "kgfm", "Nm", "lb-ft"),
+            options = listOf(
+                stringResource(R.string.unit_default_format, "kgfm"),
+                "kgfm", "Nm", "lb-ft"),
             onOptionSelected = {
                 torqueUnit = it
                 prefs.edit().putString("torque_unit", it).apply()
@@ -229,9 +239,11 @@ fun SettingsScreen(
     // Speed Unit Modal
     if (showSpeedSheet) {
         GenericUnitModal(
-            title = "Speed Unit",
+            title = stringResource(R.string.unit_speed),
             currentSelection = speedUnit,
-            options = listOf("Default (km/h)", "km/h", "mph"),
+            options = listOf(
+                stringResource(R.string.unit_default_format, "km/h"),
+                "km/h", "mph"),
             onOptionSelected = {
                 speedUnit = it
                 prefs.edit().putString("speed_unit", it).apply()
@@ -243,9 +255,11 @@ fun SettingsScreen(
     // Temp Unit Modal
     if (showTempSheet) {
         GenericUnitModal(
-            title = "Temperature Unit",
+            title = stringResource(R.string.unit_temperature),
             currentSelection = tempUnit,
-            options = listOf("Default (°C)", "°C", "°F"),
+            options = listOf(
+                stringResource(R.string.unit_default_format, "°C"),
+                "°C", "°F"),
             onOptionSelected = {
                 tempUnit = it
                 prefs.edit().putString("temp_unit", it).apply()
@@ -257,9 +271,11 @@ fun SettingsScreen(
     // Weight Unit Modal
     if (showWeightSheet) {
         GenericUnitModal(
-            title = "Weight Unit",
+            title = stringResource(R.string.unit_weight),
             currentSelection = weightUnit,
-            options = listOf("Default (kg)", "kg", "lbs"),
+            options = listOf(
+                stringResource(R.string.unit_default_format, "kg"),
+                "kg", "lbs"),
             onOptionSelected = {
                 weightUnit = it
                 prefs.edit().putString("weight_unit", it).apply()
@@ -271,9 +287,11 @@ fun SettingsScreen(
     // Distance Unit Modal
     if (showDistanceSheet) {
         GenericUnitModal(
-            title = "Distance Unit",
+            title = stringResource(R.string.unit_distance),
             currentSelection = distanceUnit,
-            options = listOf("Default (km)", "km", "mi"),
+            options = listOf(
+                stringResource(R.string.unit_default_format, "km"),
+                "km", "mi"),
             onOptionSelected = {
                 distanceUnit = it
                 prefs.edit().putString("distance_unit", it).apply()
@@ -285,9 +303,11 @@ fun SettingsScreen(
     // Dimensions Unit Modal
     if (showDimensionsSheet) {
         GenericUnitModal(
-            title = "Dimensions Unit",
+            title = stringResource(R.string.unit_dimensions),
             currentSelection = dimensionsUnit,
-            options = listOf("Default (mm)", "mm", "cm", "m", "in", "ft"),
+            options = listOf(
+                stringResource(R.string.unit_default_format, "mm"),
+                "mm", "cm", "m", "in", "ft"),
             onOptionSelected = {
                 dimensionsUnit = it
                 prefs.edit().putString("dimensions_unit", it).apply()
@@ -298,9 +318,11 @@ fun SettingsScreen(
     // Displacement Unit Modal
     if (showDisplacementSheet) {
         GenericUnitModal(
-            title = "Displacement Unit",
+            title = stringResource(R.string.unit_displacement),
             currentSelection = displacementUnit,
-            options = listOf("Default (cm³)", "cm³", "L", "cu-in"),
+            options = listOf(
+                stringResource(R.string.unit_default_format, "cm³"),
+                    "cm³", "L", "cu-in"),
             onOptionSelected = {
                 displacementUnit = it
                 prefs.edit().putString("displacement_unit", it).apply()
@@ -312,9 +334,11 @@ fun SettingsScreen(
     // Fuel Economy Unit Modal
     if (showEconomySheet) {
         GenericUnitModal(
-            title = "Fuel Economy Unit",
+            title = stringResource(R.string.unit_economy),
             currentSelection = economyUnit,
-            options = listOf("Default (km/l)", "km/l", "L/100km", "mpg (US)", "mpg (UK)"),
+            options = listOf(
+                stringResource(R.string.unit_default_format, "km/l"),
+                "km/l", "L/100km", "mpg (US)", "mpg (UK)"),
             onOptionSelected = {
                 economyUnit = it
                 prefs.edit().putString("economy_unit", it).apply()
@@ -325,9 +349,11 @@ fun SettingsScreen(
     // Volume Unit Modal
     if (showVolumeSheet) {
         GenericUnitModal(
-            title = "Volume Unit",
+            title = stringResource(R.string.unit_volume),
             currentSelection = volumeUnit,
-            options = listOf("Default (L)", "L", "US gal", "UK gal"),
+            options = listOf(
+                stringResource(R.string.unit_default_format, "L"),
+                "L", "US gal", "UK gal"),
             onOptionSelected = {
                 volumeUnit = it
                 prefs.edit().putString("volume_unit", it).apply()
@@ -372,7 +398,9 @@ fun GenericUnitModal(
         sheetState = sheetState,
         shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
     ) {
-        Column(modifier = Modifier.padding(16.dp).padding(bottom = 32.dp)) {
+        Column(modifier = Modifier
+            .padding(16.dp)
+            .padding(bottom = 32.dp)) {
             Text(
                 text = title,
                 style = MaterialTheme.typography.titleLarge,
