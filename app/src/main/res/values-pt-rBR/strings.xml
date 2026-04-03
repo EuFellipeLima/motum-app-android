@@ -1,3 +1,46 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="app_name" translatable="false">Motum</string>
+    <string name="app_title_caps" translatable="false">MOTUM</string>
+
+    <string name="update_available">Atualização disponível</string>
+    <string name="update_downloading">Baixando...</string>
+    <string name="update_ready">Pronto!</string>
+
+    <string name="tab_vehicles">Veículos</string>
+    <string name="tab_engines">Motores</string>
+    <string name="tab_platforms">Plataformas</string>
+    <string name="tab_settings">Ajustes</string>
+
+    <string name="coming_soon_vehicles">Banco de dados de Veículos em breve...</string>
+    <string name="coming_soon_engines">Banco de dados de Motores em breve...</string>
+    <string name="coming_soon_platforms">Banco de dados de Plataformas em breve...</string>
+
+    // Settings
+    <string name="settings_header_appearance">Aparência</string>
+    <string name="settings_header_units">Unidades</string>
+    <string name="settings_header_about">Sobre</string>
+
+    <string name="theme_system">Sistema</string>
+    <string name="theme_light">Claro</string>
+    <string name="theme_dark">Escuro</string>
+
+    <string name="unit_pressure">Pressão</string>
+    <string name="unit_power">Potência</string>
+    <string name="unit_torque">Torque</string>
+    <string name="unit_speed">Velocidade</string>
+    <string name="unit_temperature">Temperatura</string>
+    <string name="unit_weight">Peso</string>
+    <string name="unit_distance">Distância</string>
+    <string name="unit_dimensions">Dimensões</string>
+    <string name="unit_displacement">Cilindrada</string>
+    <string name="unit_economy">Economia de Combustível</string>
+    <string name="unit_volume">Volume</string>
+
+    <string name="unit_modal_title">Unidade de %s</string>
+    <string name="unit_default_format">Padrão (%s)</string>
+
+    <string name="about_title">Sobre o %s</string>
+    <string name="about_version">Versão %s</string>
+
 </resources>
