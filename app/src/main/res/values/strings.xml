@@ -43,4 +43,16 @@
     <string name="about_title">About %s</string>
     <string name="about_version">Version %s</string>
 
+    // Updater
+    <string name="updater_title_available">Database Update Available</string>
+    <string name="updater_changelog_sample_1">- Added Volkswagen Gol G4 (2006)</string>
+    <string name="updater_changelog_sample_2">- Added Chevrolet Corsa B (1998)</string>
+    <string name="updater_changelog_sample_3">- Fixed torque specs for EA111 engines</string>
+    <string name="updater_button_dismiss">Not now</string>
+    <string name="updater_button_update">Update Database</string>
+    <string name="updater_status_downloading">Downloading &amp; Installing…</string>
+    <string name="updater_status_converting">Converting data…</string>
+    <string name="updater_title_complete">Update Complete!</string>
+    <string name="updater_msg_complete">Your offline database is ready to rev.</string>
+    <string name="updater_button_complete">Got it</string>
 </resources>

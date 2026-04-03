@@ -52,6 +52,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import dev.felima.motum.ui.components.UpdateModal
 import dev.felima.motum.ui.theme.MotumTheme
 
 class MainActivity : ComponentActivity() {
@@ -107,6 +108,7 @@ fun MotumMainScreen(
 ) {
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
 
+    var showUpdateModal by remember { mutableStateOf(false) }
     var updateStatus by remember { mutableStateOf(UpdateStatus.AVAILABLE) }
 
     Scaffold(
@@ -126,9 +128,7 @@ fun MotumMainScreen(
                     // TODO: Implement database updates system
                     when (updateStatus) {
                         UpdateStatus.AVAILABLE -> {
-                            IconButton(onClick = { /* TODO: Open Update Modal */
-                                updateStatus = UpdateStatus.DOWNLOADING // Simulation
-                            }) {
+                            IconButton(onClick = { showUpdateModal = true }) {
                                 Icon(Icons.Default.CloudDownload, "Update Available", tint = MaterialTheme.colorScheme.tertiary)
                             }
                         }
@@ -213,6 +213,13 @@ fun MotumMainScreen(
                 )
             }
         }
+    }
+    if (showUpdateModal && updateStatus != UpdateStatus.IDLE) {
+        UpdateModal(
+            status = updateStatus,
+            onStatusChange = { newStatus -> updateStatus = newStatus },
+            onDismiss = { showUpdateModal = false }
+        )
     }
 }
 

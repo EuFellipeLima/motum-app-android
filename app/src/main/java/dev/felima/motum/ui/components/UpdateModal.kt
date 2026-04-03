@@ -1,0 +1,264 @@
+package dev.felima.motum.ui.components
+
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsHoveredAsState
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CloudDone
+import androidx.compose.material.icons.filled.CloudSync
+import androidx.compose.material.icons.outlined.CloudDownload
+import androidx.compose.material3.*
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import dev.felima.motum.UpdateStatus
+import kotlinx.coroutines.delay
+import dev.felima.motum.R
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalMaterial3Api::class)
+@Composable
+fun UpdateModal(
+    status: UpdateStatus,
+    onStatusChange: (UpdateStatus) -> Unit,
+    onDismiss: () -> Unit
+) {
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    var downloadProgress by remember { mutableFloatStateOf(0f) }
+
+    LaunchedEffect(status) {
+        if (status == UpdateStatus.DOWNLOADING) {
+            downloadProgress = 0f
+            for(i in 1..100) {
+                delay(100)
+                downloadProgress = i / 100f
+            }
+            delay(500)
+            onStatusChange(UpdateStatus.READY_TO_INSTALL)
+        }
+    }
+
+    ModalBottomSheet(
+        onDismissRequest = {
+            if (status != UpdateStatus.DOWNLOADING) {
+                onStatusChange(UpdateStatus.IDLE)
+                onDismiss()
+            }
+        },
+        sheetState = sheetState,
+        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
+    ) {
+        AnimatedContent(
+            targetState = status,
+            transitionSpec = {
+                fadeIn(tween(300)) togetherWith fadeOut(tween(300))
+            },
+            label = "UpdateModalTransitions"
+        ) { currentStatus ->
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(24.dp)
+                    .padding(bottom = 32.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                when (currentStatus) {
+                    UpdateStatus.AVAILABLE -> UpdateAvailableContent(
+                        onDismiss = {
+                            onStatusChange(UpdateStatus.IDLE)
+                            onDismiss()
+                        },
+                        onUpdateClick = { onStatusChange(UpdateStatus.DOWNLOADING) }
+                    )
+
+                    UpdateStatus.DOWNLOADING -> UpdateDownloadingContent(progress = downloadProgress)
+                    UpdateStatus.READY_TO_INSTALL -> UpdateReadyContent(
+                        onDismiss = {
+                            onStatusChange(UpdateStatus.IDLE)
+                            onDismiss()
+                        }
+                    )
+
+                    UpdateStatus.IDLE -> {}
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun UpdateAvailableContent(onDismiss: () -> Unit, onUpdateClick: () -> Unit) {
+    Icon(
+        Icons.Outlined.CloudDownload,
+        contentDescription = "Update Available",
+        tint = MaterialTheme.colorScheme.primary,
+        modifier = Modifier.size(48.dp)
+    )
+    Spacer(modifier = Modifier.height(16.dp))
+    Text(
+        text = stringResource(R.string.updater_title_available),
+        style = MaterialTheme.typography.headlineSmall,
+        fontWeight = FontWeight.Bold,
+        color = MaterialTheme.colorScheme.onSurface
+    )
+    Spacer(modifier = Modifier.height(16.dp))
+
+    Surface(
+        color = MaterialTheme.colorScheme.surfaceContainerHighest,
+        shape = RoundedCornerShape(16.dp),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            Text(stringResource(R.string.updater_changelog_sample_1), style = MaterialTheme.typography.bodyMedium)
+            Text(stringResource(R.string.updater_changelog_sample_2), style = MaterialTheme.typography.bodyMedium)
+            Text(stringResource(R.string.updater_changelog_sample_3), style = MaterialTheme.typography.bodyMedium)
+        }
+    }
+    Spacer(modifier = Modifier.height(32.dp))
+
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween
+    ) {
+        val dismissInteractionSource = remember { MutableInteractionSource() }
+        val isDismissPressed by dismissInteractionSource.collectIsPressedAsState()
+        val isDismissHovered by dismissInteractionSource.collectIsHoveredAsState()
+        val dismissCornerRadius by animateDpAsState(
+            targetValue = if (isDismissPressed || isDismissHovered) 12.dp else 50.dp,
+            animationSpec = tween(250),
+            label = "DismissCornerRadiusAnimation"
+        )
+        OutlinedButton(
+            onClick = onDismiss,
+            interactionSource = dismissInteractionSource,
+            shape = RoundedCornerShape(dismissCornerRadius),
+        ) {
+            Text(stringResource(R.string.updater_button_dismiss), color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+
+        val updateInteractionSource = remember { MutableInteractionSource() }
+        val isUpdatePressed by updateInteractionSource.collectIsPressedAsState()
+        val isUpdateHovered by updateInteractionSource.collectIsHoveredAsState()
+
+        val updateCornerRadius by animateDpAsState(
+            targetValue = if (isUpdatePressed || isUpdateHovered) 12.dp else 50.dp,
+            animationSpec = tween(250),
+            label = "UpdateCornerRadiusAnimation"
+        )
+        Button(
+            onClick = onUpdateClick,
+            interactionSource = updateInteractionSource,
+            shape = RoundedCornerShape(updateCornerRadius),
+            ) {
+                Text(stringResource(R.string.updater_button_update))
+            }
+    }
+}
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+fun UpdateDownloadingContent(progress: Float) {
+    Icon(
+        imageVector = Icons.Default.CloudSync,
+        contentDescription = null,
+        modifier = Modifier.size(48.dp),
+        tint = MaterialTheme.colorScheme.secondary
+    )
+    Spacer(modifier = Modifier.height(16.dp))
+    Text(
+        text = stringResource(R.string.updater_status_downloading),
+        style = MaterialTheme.typography.titleLarge,
+        fontWeight = FontWeight.Medium,
+    )
+    Spacer(modifier = Modifier.height(24.dp))
+
+    val animatedProgress by  animateFloatAsState(
+        targetValue = progress,
+        animationSpec = tween(durationMillis = 1000),
+        label = "ProgressAnimation"
+    )
+    LinearWavyProgressIndicator(
+        progress = { animatedProgress },
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(12.dp),
+        color = MaterialTheme.colorScheme.primary,
+        trackColor = MaterialTheme.colorScheme.surfaceVariant
+    )
+    Spacer(modifier = Modifier.height(16.dp))
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween
+    ) {
+        Text(
+            text = stringResource(R.string.updater_status_converting),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Text(
+            text = "${(progress * 100).toInt()}%",
+            style = MaterialTheme.typography.bodySmall,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.primary
+        )
+    }
+
+}
+
+@Composable
+fun UpdateReadyContent(onDismiss: () -> Unit) {
+    Icon(
+        imageVector = Icons.Default.CloudDone,
+        contentDescription = null,
+        modifier = Modifier.size(64.dp),
+        tint = MaterialTheme.colorScheme.primary
+    )
+    Spacer(modifier = Modifier.height(16.dp))
+    Text(
+        text = stringResource(R.string.updater_title_complete),
+        style = MaterialTheme.typography.headlineSmall,
+        fontWeight = FontWeight.Bold,
+    )
+    Spacer(modifier = Modifier.height(8.dp))
+    Text(
+        text = stringResource(R.string.updater_msg_complete),
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant
+    )
+    Spacer(modifier = Modifier.height(32.dp))
+
+    val finalInteractionSouce = remember { MutableInteractionSource() }
+    val isFinalPressed by finalInteractionSouce.collectIsPressedAsState()
+    val isFinalHovered by finalInteractionSouce.collectIsHoveredAsState()
+    val finalCornerRadius by animateDpAsState(
+        targetValue = if (isFinalPressed || isFinalHovered) 12.dp else 50.dp,
+        animationSpec = tween(250),
+        label = "FinalCornerRadiusAnimation"
+    )
+
+    Button(
+        onClick = onDismiss,
+        interactionSource = finalInteractionSouce,
+        shape = RoundedCornerShape(finalCornerRadius),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+       Text((stringResource(R.string.updater_button_complete)))
+    }
+}
