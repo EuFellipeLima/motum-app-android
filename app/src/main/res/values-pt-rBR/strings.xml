@@ -56,4 +56,108 @@
     <string name="updater_msg_complete">Seu banco de dados offline está pronto para acelerar.</string>
     <string name="updater_button_complete">Entendido</string>
 
+    <string name="screen_brands">Montadoras</string>
+    <string name="screen_models">Modelos</string>
+    <string name="screen_generations">Gerações</string>
+    <string name="label_generations">%d gerações</string>
+    <string name="action_back">Voltar</string>
+    <string name="action_next">Avançar</string>
+
+    <string name="screen_tech_specs">Ficha Técnica</string>
+    <string name="placeholder_image_carousel">Imagem do Veículo</string>
+    <string name="label_production">Produção: %s</string>
+    <string name="label_trim">Versão</string>
+    <string name="label_engine">Motor</string>
+
+    <string name="card_engine_mechanics">Mecânica do Motor</string>
+    <string name="card_engine_output">Desempenho do Motor</string>
+    <string name="card_vehicle_performance">Desempenho do Veículo</string>
+    <string name="card_transmission_drivetrain">Transmissão e Tração</string>
+    <string name="card_dimensions_capacities">Dimensões e Capacidades</string>
+    <string name="card_chassis">Chassi e Direção</string>
+    <string name="card_autonomy_economy">Consumo e Autonomia</string>
+    <string name="card_sources">Fontes</string>
+
+    <string name="spec_engine_family">Família do Motor</string>
+    <string name="spec_layout">Disposição</string>
+    <string name="spec_displacement">Cilindrada</string>
+    <string name="spec_unit_volume">Cilindrada Unitária</string>
+    <string name="spec_aspiration">Aspiração</string>
+    <string name="spec_fuel_system">Alimentação</string>
+    <string name="spec_power_flex">Potência (E/G)</string>
+    <string name="spec_power_eth">Potência (Etanol)</string>
+    <string name="spec_power_gas">Potência (Gasolina)</string>
+    <string name="spec_torque_flex">Torque (E/G)</string>
+    <string name="spec_torque_eth">Torque (Etanol)</string>
+    <string name="spec_torque_gas">Torque (Gasolina)</string>
+    <string name="spec_0_100">0-100 km/h</string>
+    <string name="spec_top_speed">Velocidade Máxima</string>
+    <string name="spec_bore_stroke">Diâmetro x Curso</string>
+    <string name="spec_compression">Taxa de Compressão</string>
+    <string name="spec_camshaft_drive">Comando de Válvulas</string>
+    <string name="spec_tappets">Tuchos</string>
+
+    <string name="spec_trans_type">Câmbio</string>
+    <string name="spec_traction">Tração</string>
+    <string name="spec_gears">Marchas</string>
+    <string name="spec_engine_position">Posição do Motor</string>
+
+    <string name="spec_platform">Plataforma</string>
+    <string name="spec_length_width">Comprimento / Largura</string>
+    <string name="spec_height">Altura</string>
+    <string name="spec_wheelbase">Entre-eixos</string>
+    <string name="spec_weight">Peso</string>
+    <string name="spec_boot_capacity">Porta-malas</string>
+    <string name="spec_fuel_tank">Tanque de Combustível</string>
+
+    <string name="spec_steering_assist">Assistência de Direção</string>
+    <string name="spec_suspension_front">Suspensão Dianteira</string>
+    <string name="spec_suspension_rear">Suspensão Traseira</string>
+
+    <string name="spec_urban_flex">Urbano (E/G)</string>
+    <string name="spec_road_flex">Rodoviário (E/G)</string>
+    <string name="spec_total_range_flex">Autonomia Total (E/G)</string>
+
+    <string name="val_inline">Em linha</string>
+    <string name="val_v">Em V</string>
+    <string name="val_boxer">Boxer</string>
+    <string name="val_flat">Cilindros Contrapostos</string>
+    <string name="val_w">Em W</string>
+    <string name="val_rotary">Rotativo (Wankel)</string>
+    <string name="val_sohc">SOHC</string>
+    <string name="val_dohc">DOHC</string>
+    <string name="val_naturally_aspirated">Aspirado</string>
+    <string name="val_turbocharged">Turbo</string>
+    <string name="val_supercharged">Supercharger</string>
+    <string name="val_twin_turbo">Bi-Turbo</string>
+    <string name="val_twin_charged">Twin-charger</string>
+    <string name="val_multipoint_injection">Injeção Multiponto</string>
+    <string name="val_direct_injection">Injeção Direta</string>
+    <string name="val_timing_belt">Correia Dentada</string>
+    <string name="val_timing_chain">Corrente de Comando</string>
+    <string name="val_gear_driven">Engrenagens</string>
+    <string name="val_solid">Mecânico</string>
+    <string name="val_longitudinal">Longitudinal</string>
+    <string name="val_transverse">Transversal</string>
+    <string name="val_front">Dianteiro</string>
+    <string name="val_rear">Traseiro</string>
+    <string name="val_mid">Central</string>
+
+    <string name="val_manual">Manual</string>
+    <string name="val_automatic">Automático</string>
+    <string name="val_automated_manual">Automatizado</string>
+    <string name="val_fwd">Dianteira</string>
+    <string name="val_rwd">Traseira</string>
+    <string name="val_awd">Integral (AWD)</string>
+
+    <string name="val_no">Mecânica (Sem assistência)</string>
+    <string name="val_hydraulic">Hidráulica</string>
+    <string name="val_electro_hydraulic">Eletro-hidráulica</string>
+    <string name="val_electric">Elétrica</string>
+    <string name="val_susp_indep_macpherson">Independente McPherson</string>
+    <string name="val_susp_torsion_beam">Eixo de Torção</string>
+    <string name="val_susp_multilink">Multilink</string>
+    <string name="val_brake_vent_disc">Disco Ventilado</string>
+    <string name="val_brake_solid_disc">Disco Sólido</string>
+    <string name="val_brake_drum">Tambor</string>
 </resources>

@@ -43,7 +43,6 @@
     <string name="about_title">About %s</string>
     <string name="about_version">Version %s</string>
 
-    // Updater
     <string name="updater_title_available">Database Update Available</string>
     <string name="updater_changelog_sample_1">- Added Volkswagen Gol G4 (2006)</string>
     <string name="updater_changelog_sample_2">- Added Chevrolet Corsa B (1998)</string>
@@ -55,4 +54,110 @@
     <string name="updater_title_complete">Update Complete!</string>
     <string name="updater_msg_complete">Your offline database is ready to rev.</string>
     <string name="updater_button_complete">Got it</string>
+
+    // Vehicles Screen
+    <string name="screen_brands">Brands</string>
+    <string name="screen_models">Models</string>
+    <string name="screen_generations">Generations</string>
+    <string name="label_generations">%d generations</string>
+    <string name="action_back">Back</string>
+    <string name="action_next">Next</string>
+
+    <string name="screen_tech_specs">Tech Specs</string>
+    <string name="placeholder_image_carousel">Image Carousel Placeholder</string>
+    <string name="label_production">Production: %s</string>
+    <string name="label_trim">Trim</string>
+    <string name="label_engine">Engine</string>
+
+    <string name="card_engine_mechanics">Engine Mechanics</string>
+    <string name="card_engine_output">Engine Output</string>
+    <string name="card_vehicle_performance">Vehicle Performance</string>
+    <string name="card_transmission_drivetrain">Transmission &amp; Drivetrain</string>
+    <string name="card_dimensions_capacities">Dimensions &amp; Capacities</string>
+    <string name="card_chassis">Chassis</string>
+    <string name="card_autonomy_economy">Autonomy &amp; Economy</string>
+    <string name="card_sources">Sources</string>
+
+    <string name="spec_engine_family">Engine Family</string>
+    <string name="spec_layout">Layout</string>
+    <string name="spec_displacement">Displacement</string>
+    <string name="spec_unit_volume">Cylinder Unit Volume</string>
+    <string name="spec_aspiration">Aspiration</string>
+    <string name="spec_fuel_system">Fuel System</string>
+    <string name="spec_power_flex">Power (Eth/Gas)</string>
+    <string name="spec_power_eth">Power (Eth)</string>
+    <string name="spec_power_gas">Power (Gas)</string>
+    <string name="spec_torque_flex">Torque (Eth/Gas)</string>
+    <string name="spec_torque_eth">Torque (Eth)</string>
+    <string name="spec_torque_gas">Torque (Gas)</string>
+    <string name="spec_0_100">0-100 km/h</string>
+    <string name="spec_top_speed">Top Speed</string>
+    <string name="spec_bore_stroke">Bore x Stroke</string>
+    <string name="spec_compression">Compression Ratio</string>
+    <string name="spec_camshaft_drive">Camshaft Drive</string>
+    <string name="spec_tappets">Tappets</string>
+
+    <string name="spec_trans_type">Type</string>
+    <string name="spec_traction">Traction</string>
+    <string name="spec_gears">Gears</string>
+    <string name="spec_engine_position">Engine Position</string>
+
+    <string name="spec_platform">Platform</string>
+    <string name="spec_length_width">Length / Width</string>
+    <string name="spec_height">Height</string>
+    <string name="spec_wheelbase">Wheelbase</string>
+    <string name="spec_weight">Weight</string>
+    <string name="spec_boot_capacity">Boot Capacity</string>
+    <string name="spec_fuel_tank">Fuel Tank</string>
+
+    <string name="spec_steering_assist">Steering Assist</string>
+    <string name="spec_suspension_front">Front Suspension</string>
+    <string name="spec_suspension_rear">Rear Suspension</string>
+
+    <string name="spec_urban_flex">Urban (Eth/Gas)</string>
+    <string name="spec_road_flex">Road (Eth/Gas)</string>
+    <string name="spec_total_range_flex">Total Range (Eth/Gas)</string>
+
+    <string name="val_inline">Inline</string>
+    <string name="val_v">V</string>
+    <string name="val_boxer">Boxer</string>
+    <string name="val_flat">Flat</string>
+    <string name="val_w">W</string>
+    <string name="val_rotary">Rotary</string>
+    <string name="val_sohc">SOHC</string>
+    <string name="val_dohc">DOHC</string>
+    <string name="val_naturally_aspirated">Naturally Aspirated</string>
+    <string name="val_turbocharged">Turbocharged</string>
+    <string name="val_supercharged">Supercharged</string>
+    <string name="val_twin_turbo">Twin-Turbo</string>
+    <string name="val_twin_charged">Twin-charged</string>
+    <string name="val_multipoint_injection">Multipoint Injection</string>
+    <string name="val_direct_injection">Direct Injection</string>
+    <string name="val_timing_belt">Timing Belt</string>
+    <string name="val_timing_chain">Timing Chain</string>
+    <string name="val_gear_driven">Gear Driven</string>
+    <string name="val_solid">Solid</string>
+    <string name="val_longitudinal">Longitudinal</string>
+    <string name="val_transverse">Transverse</string>
+    <string name="val_front">Front</string>
+    <string name="val_rear">Rear</string>
+    <string name="val_mid">Mid</string>
+
+    <string name="val_manual">Manual</string>
+    <string name="val_automatic">Automatic</string>
+    <string name="val_automated_manual">Automated Manual</string>
+    <string name="val_fwd">FWD</string>
+    <string name="val_rwd">RWD</string>
+    <string name="val_awd">AWD</string>
+
+    <string name="val_no">Unassisted</string>
+    <string name="val_hydraulic">Hydraulic</string>
+    <string name="val_electro_hydraulic">Electro-Hydraulic</string>
+    <string name="val_electric">Electric</string>
+    <string name="val_susp_indep_macpherson">Independent MacPherson Strut</string>
+    <string name="val_susp_torsion_beam">Torsion Beam</string>
+    <string name="val_susp_multilink">Multi-link</string>
+    <string name="val_brake_vent_disc">Vented Disc</string>
+    <string name="val_brake_solid_disc">Solid Disc</string>
+    <string name="val_brake_drum">Drum</string>
 </resources>

@@ -365,10 +365,7 @@ fun MotumMainScreen(
                     .nestedScroll(scrollBehavior.nestedScrollConnection)
             ) {
                 when (selectedTab) {
-                    0 -> Text(
-                        stringResource(R.string.coming_soon_vehicles),
-                        modifier = Modifier.padding(16.dp)
-                    )
+                    0 -> dev.felima.motum.ui.screens.VehiclesScreen()
 
                     1 -> Text(
                         stringResource(R.string.coming_soon_engines),
