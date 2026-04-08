@@ -6,17 +6,14 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.animation.Crossfade
-import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountTree
 import androidx.compose.material.icons.filled.Build
@@ -56,7 +53,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -66,14 +62,28 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import dev.felima.motum.data.local.MotumDatabase
+import dev.felima.motum.data.remote.MotumNetwork
+import dev.felima.motum.data.repository.MotumRepository
 import dev.felima.motum.ui.components.UpdateModal
 import dev.felima.motum.ui.theme.MotumTheme
+import dev.felima.motum.ui.viewmodels.MotumViewModel
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+
+        val database = MotumDatabase.getDatabase(this)
+        val repository = MotumRepository(
+            api = MotumNetwork.api,
+            database = database,
+            context = this
+        )
+
+        val viewModel = MotumViewModel(repository)
+
         setContent {
             val prefs = getSharedPreferences("motum_prefs", Context.MODE_PRIVATE)
 
@@ -99,8 +109,9 @@ class MainActivity : ComponentActivity() {
                          onThemeChange = { newTheme ->
                             themePref = newTheme
                             prefs.edit().putInt("selected_theme", newTheme).apply()
-                        }
-                    )
+                         },
+                         viewModel = viewModel
+                     )
                 }
             }
         }
@@ -117,7 +128,8 @@ fun MotumMainScreen(
     currentTheme: Int,
     selectedTab: Int,
     onTabChange: (Int) -> Unit,
-    onThemeChange: (Int) -> Unit
+    onThemeChange: (Int) -> Unit,
+    viewModel: MotumViewModel?
 ) {
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
 
@@ -403,7 +415,8 @@ fun GreetingPreview() {
             currentTheme = 0,
             selectedTab = 0,
             onTabChange = {},
-            onThemeChange = {}
+            onThemeChange = {},
+            viewModel = null
         )
     }
 }
