@@ -31,25 +31,23 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import dev.felima.motum.UpdateStatus
 import kotlinx.coroutines.delay
+import dev.felima.motum.data.remote.dto.VersionDto
 import dev.felima.motum.R
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalMaterial3Api::class)
 @Composable
 fun UpdateModal(
     status: UpdateStatus,
+    progress: Float,
+    currentStage: String,
+    versionInfo: VersionDto?,
     onStatusChange: (UpdateStatus) -> Unit,
     onDismiss: () -> Unit
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    var downloadProgress by remember { mutableFloatStateOf(0f) }
 
-    LaunchedEffect(status) {
-        if (status == UpdateStatus.DOWNLOADING) {
-            downloadProgress = 0f
-            for(i in 1..100) {
-                delay(100)
-                downloadProgress = i / 100f
-            }
+    LaunchedEffect(progress) {
+        if (progress >= 1.0f && status == UpdateStatus.DOWNLOADING) {
             delay(500)
             onStatusChange(UpdateStatus.READY_TO_INSTALL)
         }
@@ -81,14 +79,14 @@ fun UpdateModal(
             ) {
                 when (currentStatus) {
                     UpdateStatus.AVAILABLE -> UpdateAvailableContent(
+                        versionInfo = versionInfo,
                         onDismiss = {
-                            onStatusChange(UpdateStatus.IDLE)
                             onDismiss()
                         },
                         onUpdateClick = { onStatusChange(UpdateStatus.DOWNLOADING) }
                     )
 
-                    UpdateStatus.DOWNLOADING -> UpdateDownloadingContent(progress = downloadProgress)
+                    UpdateStatus.DOWNLOADING -> UpdateDownloadingContent(progress, currentStage)
                     UpdateStatus.READY_TO_INSTALL -> UpdateReadyContent(
                         onDismiss = {
                             onStatusChange(UpdateStatus.IDLE)
@@ -104,7 +102,7 @@ fun UpdateModal(
 }
 
 @Composable
-fun UpdateAvailableContent(onDismiss: () -> Unit, onUpdateClick: () -> Unit) {
+fun UpdateAvailableContent(versionInfo: VersionDto?, onDismiss: () -> Unit, onUpdateClick: () -> Unit) {
     Icon(
         Icons.Outlined.CloudDownload,
         contentDescription = "Update Available",
@@ -174,7 +172,7 @@ fun UpdateAvailableContent(onDismiss: () -> Unit, onUpdateClick: () -> Unit) {
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-fun UpdateDownloadingContent(progress: Float) {
+fun UpdateDownloadingContent(progress: Float, currentStage: String) {
     Icon(
         imageVector = Icons.Default.CloudSync,
         contentDescription = null,
@@ -208,7 +206,7 @@ fun UpdateDownloadingContent(progress: Float) {
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
         Text(
-            text = stringResource(R.string.updater_status_converting),
+            text = currentStage,
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )

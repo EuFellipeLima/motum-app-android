@@ -54,6 +54,11 @@
     <string name="updater_title_complete">Update Complete!</string>
     <string name="updater_msg_complete">Your offline database is ready to rev.</string>
     <string name="updater_button_complete">Got it</string>
+    <string name="updater_stage_connecting">Connecting to server…</string>
+    <string name="updater_stage_downloading">Downloading database…</string>
+    <string name="updater_stage_extracting">Extracting files…</string>
+    <string name="updater_stage_saving">Saving to database…</string>
+    <string name="updater_stage_finishing">Finishing up…</string>
 
     // Vehicles Screen
     <string name="screen_brands">Brands</string>

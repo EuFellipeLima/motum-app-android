@@ -46,9 +46,12 @@ import androidx.compose.material3.WideNavigationRailItem
 import androidx.compose.material3.WideNavigationRailValue
 import androidx.compose.material3.rememberWideNavigationRailState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -150,7 +153,27 @@ fun MotumMainScreen(
     }
 
     var showUpdateModal by remember { mutableStateOf(false) }
-    var updateStatus by remember { mutableStateOf(UpdateStatus.AVAILABLE) }
+    var updateStatus by remember { mutableStateOf(UpdateStatus.IDLE) }
+
+    var hasAutoOpened by rememberSaveable { mutableStateOf(false) }
+
+    val downloadProgress by viewModel?.downloadProgress?.collectAsState(initial = 0f) ?: remember { mutableFloatStateOf(0f) }
+    val currentStageId by viewModel?.currentStage?.collectAsState(initial = R.string.updater_stage_connecting) ?: remember { mutableIntStateOf(R.string.updater_stage_connecting) }
+    val updateInfo by viewModel?.updateInfo?.collectAsState() ?: remember { mutableStateOf(null) }
+
+    LaunchedEffect(Unit) {
+        viewModel?.checkForUpdates()
+    }
+
+    LaunchedEffect(updateInfo) {
+        if (updateInfo != null && !hasAutoOpened) {
+            updateStatus = UpdateStatus.AVAILABLE
+            showUpdateModal = true
+            hasAutoOpened = true
+        } else if (updateInfo != null && hasAutoOpened && updateStatus == UpdateStatus.IDLE) {
+            updateStatus = UpdateStatus.AVAILABLE
+        }
+    }
 
     val railState = rememberWideNavigationRailState()
     val scope = rememberCoroutineScope()
@@ -252,39 +275,24 @@ fun MotumMainScreen(
                         )
                     },
                     actions = {
-                        // TODO: Implement database updates system
-                        when (updateStatus) {
-                            UpdateStatus.AVAILABLE -> {
-                                IconButton(onClick = { showUpdateModal = true }) {
-                                    Icon(
-                                        Icons.Default.CloudDownload,
-                                        "Update Available",
-                                        tint = MaterialTheme.colorScheme.tertiary
-                                    )
+                        if (updateInfo != null) {
+                            when (updateStatus) {
+                                UpdateStatus.AVAILABLE -> {
+                                    IconButton(onClick = { showUpdateModal = true }) {
+                                        Icon(Icons.Default.CloudDownload, "Update", tint = MaterialTheme.colorScheme.tertiary)
+                                    }
                                 }
-                            }
-
-                            UpdateStatus.DOWNLOADING -> {
-                                IconButton(onClick = { /* TODO: Open Modal with Progress */ }) {
-                                    Icon(
-                                        Icons.Default.Sync,
-                                        "Downloading...",
-                                        tint = MaterialTheme.colorScheme.secondary
-                                    )
+                                UpdateStatus.DOWNLOADING -> {
+                                    IconButton(onClick = { showUpdateModal = true }) {
+                                        Icon(Icons.Default.Sync, "Downloading", tint = MaterialTheme.colorScheme.secondary)
+                                    }
                                 }
-                            }
-
-                            UpdateStatus.READY_TO_INSTALL -> {
-                                IconButton(onClick = { /* TODO: Open Done Modal */ }) {
-                                    Icon(
-                                        Icons.Default.CloudDone,
-                                        "Ready!",
-                                        tint = Color(0xFF4CAF50)
-                                    )
+                                UpdateStatus.READY_TO_INSTALL -> {
+                                    IconButton(onClick = { showUpdateModal = true }) {
+                                        Icon(Icons.Default.CloudDone, "Ready", tint = Color(0xFF4CAF50))
+                                    }
                                 }
-                            }
-
-                            UpdateStatus.IDLE -> { /* Nothing */
+                                UpdateStatus.IDLE -> {}
                             }
                         }
                     },
@@ -399,11 +407,19 @@ fun MotumMainScreen(
         if (showUpdateModal && updateStatus != UpdateStatus.IDLE) {
             UpdateModal(
                 status = updateStatus,
-                onStatusChange = { newStatus -> updateStatus = newStatus },
+                progress = downloadProgress,
+                currentStage = stringResource(id = currentStageId),
+                versionInfo = updateInfo,
+                onStatusChange = { newStatus ->
+                    updateStatus = newStatus
+
+                    if (newStatus == UpdateStatus.DOWNLOADING) {
+                        viewModel?.startUpdate()
+                    }
+                },
                 onDismiss = { showUpdateModal = false }
             )
         }
-
     }
 }
 
