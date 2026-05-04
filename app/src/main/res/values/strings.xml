@@ -44,9 +44,13 @@
     <string name="about_version">Version %s</string>
 
     <string name="updater_title_available">Database Update Available</string>
-    <string name="updater_changelog_sample_1">- Added Volkswagen Gol G4 (2006)</string>
-    <string name="updater_changelog_sample_2">- Added Chevrolet Corsa B (1998)</string>
-    <string name="updater_changelog_sample_3">- Fixed torque specs for EA111 engines</string>
+    <string name="updater_changelog_vehicles">%d new vehicles added</string>
+    <string name="updater_changelog_engines">%d new engines added</string>
+    <string name="updater_changelog_platforms">%d new platforms added</string>
+    <string name="updater_changelog_bug_fixes">Bug fixes and performance improvements</string>
+    <string name="updater_changelog_view_details">View details</string>
+    <string name="updater_changelog_hide_details">Hide details</string>
+    <string name="updater_changelog_loading">Fetching update details…</string>
     <string name="updater_button_dismiss">Not now</string>
     <string name="updater_button_update">Update Database</string>
     <string name="updater_status_downloading">Downloading &amp; Installing…</string>

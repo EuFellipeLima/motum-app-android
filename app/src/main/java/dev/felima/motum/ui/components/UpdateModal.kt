@@ -1,12 +1,14 @@
 package dev.felima.motum.ui.components
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.interaction.collectIsPressedAsState
@@ -16,12 +18,15 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CloudDone
 import androidx.compose.material.icons.filled.CloudSync
+import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.outlined.CloudDownload
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -33,6 +38,7 @@ import dev.felima.motum.UpdateStatus
 import kotlinx.coroutines.delay
 import dev.felima.motum.data.remote.dto.VersionDto
 import dev.felima.motum.R
+
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalMaterial3Api::class)
 @Composable
@@ -103,6 +109,8 @@ fun UpdateModal(
 
 @Composable
 fun UpdateAvailableContent(versionInfo: VersionDto?, onDismiss: () -> Unit, onUpdateClick: () -> Unit) {
+    var expandedDetails by remember { mutableStateOf(false) }
+
     Icon(
         Icons.Outlined.CloudDownload,
         contentDescription = "Update Available",
@@ -121,12 +129,68 @@ fun UpdateAvailableContent(versionInfo: VersionDto?, onDismiss: () -> Unit, onUp
     Surface(
         color = MaterialTheme.colorScheme.surfaceContainerHighest,
         shape = RoundedCornerShape(16.dp),
-        modifier = Modifier.fillMaxWidth()
+        modifier = Modifier.fillMaxWidth().animateContentSize()
     ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Text(stringResource(R.string.updater_changelog_sample_1), style = MaterialTheme.typography.bodyMedium)
-            Text(stringResource(R.string.updater_changelog_sample_2), style = MaterialTheme.typography.bodyMedium)
-            Text(stringResource(R.string.updater_changelog_sample_3), style = MaterialTheme.typography.bodyMedium)
+        Column(modifier = Modifier.padding(start = 16.dp, top = 16.dp, end = 16.dp)) {
+            versionInfo?.updateSummary?.let { summary ->
+                if (summary.newVehiclesCount > 0) {
+                    Text(text = "• " + stringResource(R.string.updater_changelog_vehicles, summary.newVehiclesCount), style = MaterialTheme.typography.bodyMedium)
+                }
+                if (summary.newEnginesCount > 0) {
+                    Text(text = "• " + stringResource(R.string.updater_changelog_engines, summary.newEnginesCount), style = MaterialTheme.typography.bodyMedium)
+                }
+                if (summary.newPlatformsCount > 0) {
+                    Text(text = "• " + stringResource(R.string.updater_changelog_platforms, summary.newPlatformsCount), style = MaterialTheme.typography.bodyMedium)
+                }
+                if (summary.bugFixes) {
+                    Text(text = "• " + stringResource(R.string.updater_changelog_bug_fixes), style = MaterialTheme.typography.bodyMedium)
+                }
+
+                if (summary.highlights.isNotEmpty()) {
+                    Spacer(modifier = Modifier.height(8.dp))
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable { expandedDetails = !expandedDetails }
+                            .padding(horizontal = 8.dp, vertical = 8.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = if (expandedDetails) stringResource(R.string.updater_changelog_hide_details) else stringResource(R.string.updater_changelog_view_details),
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                        Icon(
+                            imageVector = if (expandedDetails) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary
+                        )
+                    }
+
+                    if (expandedDetails) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(bottom = 8.dp)
+                        ) {
+                            summary.highlights.forEach { highlight ->
+                                Text(
+                                    text = "- $highlight",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.padding(start = 8.dp, bottom = 4.dp)
+                                )
+                            }
+                        }
+                    }
+                }
+            } ?: Text(
+                text = stringResource(R.string.updater_changelog_loading),
+                style = MaterialTheme.typography.bodyMedium,
+            )
         }
     }
     Spacer(modifier = Modifier.height(32.dp))
