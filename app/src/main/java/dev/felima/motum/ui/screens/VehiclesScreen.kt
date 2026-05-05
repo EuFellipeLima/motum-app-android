@@ -2,6 +2,7 @@ package dev.felima.motum.ui.screens
 
 import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -21,43 +22,44 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import dev.felima.motum.R
+import dev.felima.motum.data.local.entities.GenerationEntity
+import dev.felima.motum.ui.viewmodels.VehiclesViewModel
 import dev.felima.motum.utils.getStringFromJsonKey
 import java.util.Locale
 
 data class Brand(val id: String, val name: String, val logoPath: String)
 data class CarModel(val id: String, val name: String, val genCount: Int)
-data class Generation(val id: String, val name: String, val years: String)
 
 @Composable
-fun VehiclesScreen(modifier: Modifier = Modifier) {
+fun VehiclesScreen(
+    modifier: Modifier = Modifier,
+    viewModel: VehiclesViewModel
+) {
     val navController = rememberNavController()
 
     NavHost(
         navController = navController,
         startDestination = "brands",
         modifier = modifier.fillMaxSize(),
-        enterTransition = {
-            slideIntoContainer(AnimatedContentTransitionScope.SlideDirection.Left, animationSpec = tween(300))
-        },
-        exitTransition = {
-            slideOutOfContainer(AnimatedContentTransitionScope.SlideDirection.Left, animationSpec = tween(300))
-        },
-        popEnterTransition = {
-            slideIntoContainer(AnimatedContentTransitionScope.SlideDirection.Right, animationSpec = tween(300))
-        },
-        popExitTransition = {
-            slideOutOfContainer(AnimatedContentTransitionScope.SlideDirection.Right, animationSpec = tween(300))
-        }
+        enterTransition = { slideIntoContainer(AnimatedContentTransitionScope.SlideDirection.Left, animationSpec = tween(300)) },
+        exitTransition = { slideOutOfContainer(AnimatedContentTransitionScope.SlideDirection.Left, animationSpec = tween(300)) },
+        popEnterTransition = { slideIntoContainer(AnimatedContentTransitionScope.SlideDirection.Right, animationSpec = tween(300)) },
+        popExitTransition = { slideOutOfContainer(AnimatedContentTransitionScope.SlideDirection.Right, animationSpec = tween(300)) }
     ) {
         composable("brands") {
             BrandsGrid(
+                brands = viewModel.brands,
                 onBrandClick = { id -> navController.navigate("models/$id") }
             )
         }
@@ -65,22 +67,30 @@ fun VehiclesScreen(modifier: Modifier = Modifier) {
             val brandId = backStackEntry.arguments?.getString("brandId") ?: ""
             ModelsList(
                 brandId = brandId,
+                models = viewModel.models,
                 onBackClick = { navController.popBackStack() },
                 onModelClick = { id -> navController.navigate("generations/$id") }
             )
         }
         composable("generations/{modelId}") { backStackEntry ->
             val modelId = backStackEntry.arguments?.getString("modelId") ?: ""
+
+            LaunchedEffect(modelId) { viewModel.loadGenerations(modelId) }
+            val generations by viewModel.generations.collectAsState()
+
             GenerationsList(
-                modelId = modelId,
+                generations = generations,
                 onBackClick = { navController.popBackStack() },
                 onGenerationClick = { genId -> navController.navigate("specs/$genId") }
             )
         }
         composable("specs/{genId}") { backStackEntry ->
             val genId = backStackEntry.arguments?.getString("genId") ?: ""
+
+            LaunchedEffect(genId) { viewModel.loadSpecs(genId) }
+
             TechSpecsView(
-                genId = genId,
+                viewModel = viewModel,
                 onBackClick = { navController.popBackStack() }
             )
         }
@@ -89,12 +99,8 @@ fun VehiclesScreen(modifier: Modifier = Modifier) {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun BrandsGrid(onBrandClick: (String) -> Unit) {
-    val brands = listOf(
-        Brand("volkswagen", "Volkswagen", "vw.svg"),
-        Brand("chevrolet", "Chevrolet", "chevrolet.svg"),
-        Brand("fiat", "Fiat", "fiat.svg")
-    )
+fun BrandsGrid(brands: List<Brand>, onBrandClick: (String) -> Unit) {
+    val context = LocalContext.current
 
     Scaffold(
         contentWindowInsets = WindowInsets(0.dp),
@@ -117,11 +123,40 @@ fun BrandsGrid(onBrandClick: (String) -> Unit) {
                     modifier = Modifier.fillMaxWidth().aspectRatio(1f).clickable { onBrandClick(brand.id) },
                     colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
                 ) {
-                    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    Column(
+                        modifier = Modifier.fillMaxSize().padding(12.dp),
+                        verticalArrangement = Arrangement.Center,
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        val logoResId = context.resources.getIdentifier(brand.logoPath, "drawable", context.packageName)
+
+                        if (logoResId != 0) {
+                            Icon(
+                                painter = painterResource(id = logoResId),
+                                contentDescription = stringResource(id = R.string.cd_brand_logo, brand.name),
+                                modifier = Modifier.size(90.dp),
+                                tint = MaterialTheme.colorScheme.primary
+                            )
+                        } else {
+                            Box(
+                                modifier = Modifier.size(64.dp),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(
+                                    text = brand.name.take(2).uppercase(),
+                                    style = MaterialTheme.typography.headlineLarge,
+                                    fontWeight = FontWeight.ExtraBold,
+                                    color = MaterialTheme.colorScheme.primary
+                                )
+                            }
+                        }
+
+                        Spacer(modifier = Modifier.height(12.dp))
+
                         Text(
-                            text = brand.name.take(2).uppercase(),
-                            style = MaterialTheme.typography.headlineLarge,
-                            fontWeight = FontWeight.ExtraBold,
+                            text = brand.name,
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.primary
                         )
                     }
@@ -133,9 +168,7 @@ fun BrandsGrid(onBrandClick: (String) -> Unit) {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ModelsList(brandId: String, onBackClick: () -> Unit, onModelClick: (String) -> Unit) {
-    val models = listOf(CarModel("vw_gol", "Gol", 2), CarModel("vw_golf", "Golf", 1))
-
+fun ModelsList(brandId: String, models: List<CarModel>, onBackClick: () -> Unit, onModelClick: (String) -> Unit) {
     Scaffold(
         contentWindowInsets = WindowInsets(0.dp),
         topBar = {
@@ -172,10 +205,7 @@ fun ModelsList(brandId: String, onBackClick: () -> Unit, onModelClick: (String) 
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun GenerationsList(modelId: String, onBackClick: () -> Unit, onGenerationClick: (String) -> Unit) {
-
-    val generations = listOf(Generation("vw_gol_g4", "Generation 4 (G4)", "2006 - 2014"))
-
+fun GenerationsList(generations: List<GenerationEntity>, onBackClick: () -> Unit, onGenerationClick: (String) -> Unit) {
     Scaffold(
         contentWindowInsets = WindowInsets(0.dp),
         topBar = {
@@ -195,16 +225,25 @@ fun GenerationsList(modelId: String, onBackClick: () -> Unit, onGenerationClick:
             verticalArrangement = Arrangement.spacedBy(12.dp),
             modifier = Modifier.padding(padding).fillMaxSize()
         ) {
-            items(generations) { gen ->
-                ElevatedCard(modifier = Modifier.fillMaxWidth().clickable { onGenerationClick(gen.id) }) {
-                    Row(modifier = Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Default.DirectionsCar, "Car", tint = MaterialTheme.colorScheme.primary)
-                        Spacer(modifier = Modifier.width(16.dp))
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(gen.name, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-                            Text(gen.years, style = MaterialTheme.typography.bodyMedium)
+            if (generations.isEmpty()) {
+                item {
+                    Box(modifier = Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) {
+                        Text(stringResource(id = R.string.error_db_empty), color = MaterialTheme.colorScheme.error)
+                    }
+                }
+            } else {
+                items(generations) { gen ->
+                    ElevatedCard(modifier = Modifier.fillMaxWidth().clickable { onGenerationClick(gen.id) }) {
+                        Row(modifier = Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.Default.DirectionsCar, "Car", tint = MaterialTheme.colorScheme.primary)
+                            Spacer(modifier = Modifier.width(16.dp))
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(gen.display_name, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                                val endYear = gen.end_year?.toString() ?: stringResource(id = R.string.label_present)
+                                Text("${gen.start_year} - $endYear", style = MaterialTheme.typography.bodyMedium)
+                            }
+                            Icon(Icons.Default.ChevronRight, stringResource(id = R.string.action_next))
                         }
-                        Icon(Icons.Default.ChevronRight, stringResource(id = R.string.action_next))
                     }
                 }
             }
@@ -214,55 +253,31 @@ fun GenerationsList(modelId: String, onBackClick: () -> Unit, onGenerationClick:
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun TechSpecsView(genId: String, onBackClick: () -> Unit) {
+fun TechSpecsView(viewModel: VehiclesViewModel, onBackClick: () -> Unit) {
+    val trims by viewModel.trims.collectAsState()
+    val platform by viewModel.currentPlatform.collectAsState()
+    val engine by viewModel.currentEngine.collectAsState()
 
-    val brandName = "Volkswagen"
-    val modelName = "Gol"
-    val genName = "G4"
-    val prodYears = "2006 - 2014"
+    if (trims.isEmpty() || engine == null) {
+        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            Text(stringResource(id = R.string.error_db_empty), color = MaterialTheme.colorScheme.error)
+        }
+        return
+    }
 
-    val availableTrims = listOf(
-        TrimMock("vw_gol_g4_plus_10", "Plus", listOf("vw_ea111_10_bwn")),
-        TrimMock("vw_gol_g4_city_10", "City", listOf("vw_ea111_10_bwn"))
-    )
-
-    val trimData = TrimDataMock(
-        transmissionType = "manual",
-        transmissionTraction = "fwd",
-        transmissionGears = 5,
-        layoutAlignment = "longitudinal",
-        layoutPosition = "front",
-        platformName = "AB9",
-        lengthMm = 3931, widthMm = 1651, heightMm = 1414, wheelbaseMm = 2468,
-        weightKg = 961, bootCapacityL = 285, fuelTankL = 51,
-        steeringAssist = "no",
-        suspensionFront = "susp_indep_macpherson", suspensionRear = "susp_torsion_beam",
-        topSpeedKmh = 168, acceleration = 12.6,
-        consumptionUrbanEth = 7.4, consumptionRoadEth = 9.6,
-        consumptionUrbanGas = 10.8, consumptionRoadGas = 14.1,
-        autonomyUrbanEth = 377, autonomyRoadEth = 490,
-        autonomyUrbanGas = 551, autonomyRoadGas = 719,
-        sources = mapOf(
-            "Ficha Completa" to "https://www.fichacompleta.com.br/carros/volkswagen/gol-plus-1-0-2006",
-            "CarrosnaWeb" to "https://www.carrosnaweb.com.br/fichadetalhe.asp?codigo=15345"
-        )
-    )
-
-    val engineData = EngineDataMock(
-        name = "1.0 8V BNW (EA111)", family = "EA111", layout = "inline", cylinders = 4, displacement = 999,
-        boreMm = 67.1, strokeMm = 70.6, valves = 2, valvetrain = "sohc", camshaftDrive = "timing_belt",
-        aspiration = "naturally_aspirated", fuelSystem = "multipoint_injection", compressionRatio = 10.8, tappets = "hydraulic",
-        powerEthanol = 52.22, powerRpmEthanol = 5750, torqueEthanol = 95.12, torqueRpmEthanol = 4250,
-        powerGasoline = 50.01, powerRpmGasoline = 5750, torqueGasoline = 92.18, torqueRpmGasoline = 4250
-    )
-
-    var selectedTrim by remember { mutableStateOf(availableTrims.find { it.name == "Plus" } ?: availableTrims.first()) }
-    var selectedEngineId by remember { mutableStateOf(selectedTrim.availableEngineIds.first()) }
-
+    var selectedTrim by remember { mutableStateOf(trims.first()) }
     var expandedTrimDropdown by remember { mutableStateOf(false) }
     var expandedEngineDropdown by remember { mutableStateOf(false) }
 
-    val context = androidx.compose.ui.platform.LocalContext.current
+    LaunchedEffect(trims) {
+        if (trims.isNotEmpty()) selectedTrim = trims.first()
+    }
+
+    val context = LocalContext.current
+
+    // Temp mocks (will be replaced with real data)
+    val brandName = "Volkswagen"
+    val modelName = "Gol"
 
     Scaffold(
         contentWindowInsets = WindowInsets(0.dp),
@@ -298,7 +313,8 @@ fun TechSpecsView(genId: String, onBackClick: () -> Unit) {
                         ) {
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                 Icon(
-                                    Icons.Default.DirectionsCar, "Car placeholder",
+                                    Icons.Default.DirectionsCar,
+                                    contentDescription = stringResource(id = R.string.cd_car_placeholder),
                                     modifier = Modifier.size(64.dp),
                                     tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
                                 )
@@ -313,13 +329,13 @@ fun TechSpecsView(genId: String, onBackClick: () -> Unit) {
 
                         Column(modifier = Modifier.fillMaxWidth()) {
                             Text(
-                                text = "$brandName $modelName $genName ${selectedTrim.name}",
+                                text = "$brandName $modelName ${selectedTrim.trim_name}",
                                 style = MaterialTheme.typography.headlineMedium,
                                 fontWeight = FontWeight.ExtraBold,
                                 color = MaterialTheme.colorScheme.onSurface
                             )
                             Text(
-                                stringResource(id = R.string.label_production, prodYears),
+                                stringResource(id = R.string.label_production, selectedTrim.year.toString()),
                                 style = MaterialTheme.typography.bodyLarge,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -331,19 +347,19 @@ fun TechSpecsView(genId: String, onBackClick: () -> Unit) {
                                 modifier = Modifier.weight(1f)
                             ) {
                                 OutlinedTextField(
-                                    value = selectedTrim.name, onValueChange = {}, readOnly = true,
+                                    value = selectedTrim.trim_name, onValueChange = {}, readOnly = true,
                                     label = { Text(stringResource(id = R.string.label_trim)) },
                                     trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expandedTrimDropdown) },
                                     colors = ExposedDropdownMenuDefaults.outlinedTextFieldColors(),
                                     modifier = Modifier.menuAnchor().fillMaxWidth()
                                 )
                                 ExposedDropdownMenu(expanded = expandedTrimDropdown, onDismissRequest = { expandedTrimDropdown = false }) {
-                                    availableTrims.forEach { trim ->
+                                    trims.forEach { trim ->
                                         DropdownMenuItem(
-                                            text = { Text(trim.name) },
+                                            text = { Text(trim.trim_name) },
                                             onClick = {
                                                 selectedTrim = trim
-                                                selectedEngineId = trim.availableEngineIds.first()
+                                                viewModel.loadEngineForTrim(trim.engine_id)
                                                 expandedTrimDropdown = false
                                             }
                                         )
@@ -355,20 +371,22 @@ fun TechSpecsView(genId: String, onBackClick: () -> Unit) {
                                 expanded = expandedEngineDropdown, onExpandedChange = { expandedEngineDropdown = it },
                                 modifier = Modifier.weight(1f)
                             ) {
+                                val engineDisplayName = engine?.family_id?.substringAfter("_")?.uppercase()
+                                    ?: stringResource(id = R.string.state_loading)
+
                                 OutlinedTextField(
-                                    value = engineData.name, onValueChange = {}, readOnly = true,
+                                    value = engineDisplayName,
+                                    onValueChange = {}, readOnly = true, enabled = false,
                                     label = { Text(stringResource(id = R.string.label_engine)) },
                                     trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expandedEngineDropdown) },
                                     colors = ExposedDropdownMenuDefaults.outlinedTextFieldColors(),
                                     modifier = Modifier.menuAnchor().fillMaxWidth()
                                 )
                                 ExposedDropdownMenu(expanded = expandedEngineDropdown, onDismissRequest = { expandedEngineDropdown = false }) {
-                                    selectedTrim.availableEngineIds.forEach { engineId ->
-                                        DropdownMenuItem(
-                                            text = { Text(engineData.name) },
-                                            onClick = { selectedEngineId = engineId; expandedEngineDropdown = false }
-                                        )
-                                    }
+                                    DropdownMenuItem(
+                                        text = { Text(engineDisplayName) },
+                                        onClick = { expandedEngineDropdown = false }
+                                    )
                                 }
                             }
                         }
@@ -377,103 +395,229 @@ fun TechSpecsView(genId: String, onBackClick: () -> Unit) {
 
                 item {
                     SpecCard(title = stringResource(id = R.string.card_engine_mechanics)) {
-                        val translatedLayout = context.getStringFromJsonKey(engineData.layout)
-                        val formattedLayout = if (engineData.cylinders > 0) {
-                            if (engineData.layout == "v" || engineData.layout == "w") "$translatedLayout${engineData.cylinders}"
-                            else "$translatedLayout ${engineData.cylinders}"
-                        } else translatedLayout
+                        engine?.let { eng ->
+                            val displayFamily = eng.family_id.substringAfter("_").uppercase()
+                            SpecRow(label = stringResource(id = R.string.spec_engine_family), value = displayFamily)
 
-                        val unitVolume = if (engineData.cylinders > 0) engineData.displacement / engineData.cylinders.toFloat() else 0f
+                            val engCylinders = eng.cylinders ?: 0
+                            val translatedLayout = context.getStringFromJsonKey(eng.layout_geometry)
+                            val formattedLayout = if (engCylinders > 0) {
+                                if (eng.layout_geometry == "v" || eng.layout_geometry == "w") "$translatedLayout$engCylinders"
+                                else "$translatedLayout $engCylinders"
+                            } else translatedLayout
 
-                        SpecRow(label = stringResource(id = R.string.spec_engine_family), value = engineData.family)
-                        SpecRow(label = stringResource(id = R.string.spec_layout), value = "$formattedLayout - ${engineData.valves}v ${context.getStringFromJsonKey(engineData.valvetrain)}")
-                        SpecRow(label = stringResource(id = R.string.spec_displacement), value = "${engineData.displacement} cm³")
-                        if (unitVolume > 0f) {
-                            SpecRow(label = stringResource(id = R.string.spec_unit_volume), value = "${String.format(Locale.US, "%.1f", unitVolume)} cm³/cyl")
+                            val valves = eng.valves_per_cylinder
+                            val train = eng.valvetrain
+                            val vStr = valves?.let { "${it}v" } ?: ""
+                            val tStr = train?.let { context.getStringFromJsonKey(it) } ?: ""
+                            val sep = if (vStr.isNotBlank() && tStr.isNotBlank()) " " else ""
+
+                            SpecRow(label = stringResource(id = R.string.spec_layout), value = "$formattedLayout - $vStr$sep$tStr")
+                            SpecRow(label = stringResource(id = R.string.spec_displacement), value = "${eng.displacement_cc} cm³")
+
+                            val unitVolume = if (engCylinders > 0) eng.displacement_cc / engCylinders.toFloat() else 0f
+                            if (unitVolume > 0f) {
+                                SpecRow(label = stringResource(id = R.string.spec_unit_volume), value = "${String.format(Locale.US, "%.1f", unitVolume)} cm³/cyl")
+                            }
+
+                            if (eng.bore_mm != null && eng.stroke_mm != null) {
+                                SpecRow(label = stringResource(id = R.string.spec_bore_stroke), value = "${eng.bore_mm} x ${eng.stroke_mm} mm")
+                            }
+
+                            eng.compression_ratio?.let {
+                                SpecRow(label = stringResource(id = R.string.spec_compression), value = "$it:1")
+                            }
+
+                            eng.camshaft_drive?.let {
+                                SpecRow(label = stringResource(id = R.string.spec_camshaft_drive), value = context.getStringFromJsonKey(it))
+                            }
+                            eng.tappets?.let {
+                                SpecRow(label = stringResource(id = R.string.spec_tappets), value = context.getStringFromJsonKey(it))
+                            }
+                            eng.aspiration?.let {
+                                SpecRow(label = stringResource(id = R.string.spec_aspiration), value = context.getStringFromJsonKey(it))
+                            }
+                            eng.fuel_system?.let {
+                                SpecRow(label = stringResource(id = R.string.spec_fuel_system), value = context.getStringFromJsonKey(it))
+                            }
                         }
-                        SpecRow(label = stringResource(id = R.string.spec_bore_stroke), value = "${engineData.boreMm} x ${engineData.strokeMm} mm")
-                        SpecRow(label = stringResource(id = R.string.spec_compression), value = "${engineData.compressionRatio}:1")
-                        SpecRow(label = stringResource(id = R.string.spec_camshaft_drive), value = context.getStringFromJsonKey(engineData.camshaftDrive))
-                        SpecRow(label = stringResource(id = R.string.spec_tappets), value = context.getStringFromJsonKey(engineData.tappets))
-                        SpecRow(label = stringResource(id = R.string.spec_aspiration), value = context.getStringFromJsonKey(engineData.aspiration))
-                        SpecRow(label = stringResource(id = R.string.spec_fuel_system), value = context.getStringFromJsonKey(engineData.fuelSystem))
                     }
                 }
 
                 item {
-                    SpecCard(title = stringResource(id = R.string.card_engine_output)) {
-                        val powerEthStr = "${engineData.powerEthanol} kW @ ${engineData.powerRpmEthanol} rpm"
-                        val powerGasStr = "${engineData.powerGasoline} kW @ ${engineData.powerRpmGasoline} rpm"
-                        val torqueEthStr = "${engineData.torqueEthanol} Nm @ ${engineData.torqueRpmEthanol} rpm"
-                        val torqueGasStr = "${engineData.torqueGasoline} Nm @ ${engineData.torqueRpmGasoline} rpm"
+                    engine?.performance?.let { perf ->
+                        val hasPower = perf.power_kw_ethanol != null || perf.power_kw_gasoline != null || perf.power_kw_diesel != null
+                        val hasTorque = perf.torque_nm_ethanol != null || perf.torque_nm_gasoline != null || perf.torque_nm_diesel != null
 
-                        SpecRow(label = stringResource(id = R.string.spec_power_eth), value = powerEthStr)
-                        SpecRow(label = stringResource(id = R.string.spec_power_gas), value = powerGasStr)
-                        Spacer(modifier = Modifier.height(8.dp))
-                        SpecRow(label = stringResource(id = R.string.spec_torque_eth), value = torqueEthStr)
-                        SpecRow(label = stringResource(id = R.string.spec_torque_gas), value = torqueGasStr)
+                        if (hasPower || hasTorque) {
+                            SpecCard(title = stringResource(id = R.string.card_engine_output)) {
+                                perf.power_kw_ethanol?.let { p ->
+                                    val rpm = perf.power_rpm_ethanol?.let { " @ $it rpm" } ?: ""
+                                    SpecRow(label = stringResource(id = R.string.spec_power_eth), value = "$p kW$rpm")
+                                }
+                                perf.power_kw_gasoline?.let { p ->
+                                    val rpm = perf.power_rpm_gasoline?.let { " @ $it rpm" } ?: ""
+                                    SpecRow(label = stringResource(id = R.string.spec_power_gas), value = "$p kW$rpm")
+                                }
+
+                                if (hasPower && hasTorque) Spacer(modifier = Modifier.height(8.dp))
+
+                                perf.torque_nm_ethanol?.let { t ->
+                                    val rpm = perf.torque_rpm_ethanol?.let { " @ $it rpm" } ?: ""
+                                    SpecRow(label = stringResource(id = R.string.spec_torque_eth), value = "$t Nm$rpm")
+                                }
+                                perf.torque_nm_gasoline?.let { t ->
+                                    val rpm = perf.torque_rpm_gasoline?.let { " @ $it rpm" } ?: ""
+                                    SpecRow(label = stringResource(id = R.string.spec_torque_gas), value = "$t Nm$rpm")
+                                }
+                            }
+                        }
                     }
                 }
 
-                item {
-                    SpecCard(title = stringResource(id = R.string.card_vehicle_performance)) {
-                        SpecRow(label = stringResource(id = R.string.spec_0_100), value = "${trimData.acceleration} s")
-                        SpecRow(label = stringResource(id = R.string.spec_top_speed), value = "${trimData.topSpeedKmh} km/h")
+                val hasPerfData = selectedTrim.performance.acceleration_0_100_s != null || selectedTrim.performance.top_speed_kmh != null
+                if (hasPerfData) {
+                    item {
+                        SpecCard(title = stringResource(id = R.string.card_vehicle_performance)) {
+                            selectedTrim.performance.acceleration_0_100_s?.let {
+                                SpecRow(label = stringResource(id = R.string.spec_0_100), value = "$it s")
+                            }
+                            selectedTrim.performance.top_speed_kmh?.let {
+                                SpecRow(label = stringResource(id = R.string.spec_top_speed), value = "$it km/h")
+                            }
+                        }
                     }
                 }
 
                 item {
                     SpecCard(title = stringResource(id = R.string.card_transmission_drivetrain)) {
-                        SpecRow(label = stringResource(id = R.string.spec_trans_type), value = context.getStringFromJsonKey(trimData.transmissionType))
-                        SpecRow(label = stringResource(id = R.string.spec_traction), value = context.getStringFromJsonKey(trimData.transmissionTraction))
-                        SpecRow(label = stringResource(id = R.string.spec_gears), value = trimData.transmissionGears.toString())
-                        SpecRow(label = stringResource(id = R.string.spec_engine_position), value = "${context.getStringFromJsonKey(trimData.layoutPosition)} - ${context.getStringFromJsonKey(trimData.layoutAlignment)}")
+                        SpecRow(label = stringResource(id = R.string.spec_trans_type), value = context.getStringFromJsonKey(selectedTrim.transmission.type))
+                        SpecRow(label = stringResource(id = R.string.spec_traction), value = context.getStringFromJsonKey(selectedTrim.transmission.traction))
+                        SpecRow(label = stringResource(id = R.string.spec_gears), value = selectedTrim.transmission.gears.toString())
+
+                        val pos = selectedTrim.engine_layout.position
+                        val align = selectedTrim.engine_layout.alignment
+                        if (pos != null && align != null) {
+                            SpecRow(label = stringResource(id = R.string.spec_engine_position), value = "${context.getStringFromJsonKey(pos)} - ${context.getStringFromJsonKey(align)}")
+                        }
                     }
                 }
 
                 item {
                     SpecCard(title = stringResource(id = R.string.card_dimensions_capacities)) {
-                        SpecRow(label = stringResource(id = R.string.spec_platform), value = trimData.platformName)
-                        SpecRow(label = stringResource(id = R.string.spec_length_width), value = "${trimData.lengthMm} / ${trimData.widthMm} mm")
-                        SpecRow(label = stringResource(id = R.string.spec_height), value = "${trimData.heightMm} mm")
-                        SpecRow(label = stringResource(id = R.string.spec_wheelbase), value = "${trimData.wheelbaseMm} mm")
-                        SpecRow(label = stringResource(id = R.string.spec_weight), value = "${trimData.weightKg} kg")
-                        SpecRow(label = stringResource(id = R.string.spec_boot_capacity), value = "${trimData.bootCapacityL} L")
-                        SpecRow(label = stringResource(id = R.string.spec_fuel_tank), value = "${trimData.fuelTankL} L")
+                        val platformName = platform?.name ?: stringResource(id = R.string.state_loading)
+                        SpecRow(label = stringResource(id = R.string.spec_platform), value = platformName)
+
+                        SpecRow(label = stringResource(id = R.string.spec_length_width), value = "${selectedTrim.dimensions.length_mm} / ${selectedTrim.dimensions.width_mm} mm")
+                        SpecRow(label = stringResource(id = R.string.spec_height), value = "${selectedTrim.dimensions.height_mm} mm")
+
+                        if (selectedTrim.dimensions.wheelbase_mm > 0) {
+                            SpecRow(label = stringResource(id = R.string.spec_wheelbase), value = "${selectedTrim.dimensions.wheelbase_mm} mm")
+                        }
+                        if (selectedTrim.dimensions.weight_kg > 0) {
+                            SpecRow(label = stringResource(id = R.string.spec_weight), value = "${selectedTrim.dimensions.weight_kg} kg")
+                        }
+                        if (selectedTrim.dimensions.boot_capacity_l > 0) {
+                            SpecRow(label = stringResource(id = R.string.spec_boot_capacity), value = "${selectedTrim.dimensions.boot_capacity_l} L")
+                        }
+                        if (selectedTrim.dimensions.fuel_tank_l > 0) {
+                            SpecRow(label = stringResource(id = R.string.spec_fuel_tank), value = "${selectedTrim.dimensions.fuel_tank_l} L")
+                        }
                     }
                 }
 
-                item {
-                    SpecCard(title = stringResource(id = R.string.card_chassis)) {
-                        SpecRow(label = stringResource(id = R.string.spec_steering_assist), value = context.getStringFromJsonKey(trimData.steeringAssist))
-                        SpecRow(label = stringResource(id = R.string.spec_suspension_front), value = context.getStringFromJsonKey(trimData.suspensionFront))
-                        SpecRow(label = stringResource(id = R.string.spec_suspension_rear), value = context.getStringFromJsonKey(trimData.suspensionRear))
+                val chas = selectedTrim.chassis
+                val hasChassisData = chas.steering_assist != null || chas.suspension_front != null || chas.suspension_rear != null
+                if (hasChassisData) {
+                    item {
+                        SpecCard(title = stringResource(id = R.string.card_chassis)) {
+                            chas.steering_assist?.let { assistKey ->
+                                val displayValue = if (assistKey == "none") {
+                                    stringResource(id = R.string.val_no)
+                                } else {
+                                    context.getStringFromJsonKey(assistKey)
+                                }
+                                SpecRow(label = stringResource(id = R.string.spec_steering_assist), value = displayValue)
+                            }
+                            chas.suspension_front?.let {
+                                SpecRow(label = stringResource(id = R.string.spec_suspension_front), value = context.getStringFromJsonKey(it))
+                            }
+                            chas.suspension_rear?.let {
+                                SpecRow(label = stringResource(id = R.string.spec_suspension_rear), value = context.getStringFromJsonKey(it))
+                            }
+                        }
                     }
                 }
 
-                item {
-                    SpecCard(title = stringResource(id = R.string.card_autonomy_economy)) {
-                        SpecRow(label = stringResource(id = R.string.spec_urban_flex), value = "${trimData.consumptionUrbanEth} / ${trimData.consumptionUrbanGas} km/l")
-                        SpecRow(label = stringResource(id = R.string.spec_road_flex), value = "${trimData.consumptionRoadEth} / ${trimData.consumptionRoadGas} km/l")
-                        Spacer(modifier = Modifier.height(8.dp))
-                        SpecRow(label = stringResource(id = R.string.spec_total_range_flex), value = "${trimData.autonomyUrbanEth} / ${trimData.autonomyUrbanGas} km (Urban)\n${trimData.autonomyRoadEth} / ${trimData.autonomyRoadGas} km (Road)")
+                val perf = selectedTrim.performance
+                val auto = selectedTrim.autonomy
+                val hasUrbanFlex = perf.consumption_urban_ethanol_kml != null || perf.consumption_urban_gasoline_kml != null
+                val hasRoadFlex = perf.consumption_road_ethanol_kml != null || perf.consumption_road_gasoline_kml != null
+                val hasAutoFlex = auto.urban_ethanol_km != null || auto.urban_gasoline_km != null || auto.road_ethanol_km != null || auto.road_gasoline_km != null
+
+                if (hasUrbanFlex || hasRoadFlex || hasAutoFlex) {
+                    item {
+                        SpecCard(title = stringResource(id = R.string.card_autonomy_economy)) {
+                            if (hasUrbanFlex) {
+                                val e = perf.consumption_urban_ethanol_kml?.toString() ?: "-"
+                                val g = perf.consumption_urban_gasoline_kml?.toString() ?: "-"
+                                SpecRow(label = stringResource(id = R.string.spec_urban_flex), value = "$e / $g km/l")
+                            }
+                            if (hasRoadFlex) {
+                                val e = perf.consumption_road_ethanol_kml?.toString() ?: "-"
+                                val g = perf.consumption_road_gasoline_kml?.toString() ?: "-"
+                                SpecRow(label = stringResource(id = R.string.spec_road_flex), value = "$e / $g km/l")
+                            }
+
+                            if ((hasUrbanFlex || hasRoadFlex) && hasAutoFlex) Spacer(modifier = Modifier.height(8.dp))
+
+                            if (hasAutoFlex) {
+                                val ue = auto.urban_ethanol_km?.toString() ?: "-"
+                                val ug = auto.urban_gasoline_km?.toString() ?: "-"
+                                val re = auto.road_ethanol_km?.toString() ?: "-"
+                                val rg = auto.road_gasoline_km?.toString() ?: "-"
+
+                                val urbanLabel = stringResource(id = R.string.label_urban)
+                                val roadLabel = stringResource(id = R.string.label_road)
+
+                                SpecRow(label = stringResource(id = R.string.spec_total_range_flex), value = "$ue / $ug km $urbanLabel\n$re / $rg km $roadLabel")
+                            }
+                        }
                     }
                 }
 
                 item {
                     SpecCard(title = stringResource(id = R.string.card_sources)) {
-                        val uriHandler = androidx.compose.ui.platform.LocalUriHandler.current
-                        trimData.sources.forEach { (sourceName, url) ->
-                            OutlinedButton(
-                                onClick = { uriHandler.openUri(url) },
-                                modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)
-                            ) {
-                                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                                    Text(text = sourceName)
-                                    Icon(Icons.Default.ChevronRight, "Open link", modifier = Modifier.size(16.dp))
+                        val uriHandler = LocalUriHandler.current
+                        selectedTrim.sources?.let { sourcesMap ->
+                            if (sourcesMap.isNotEmpty()) {
+                                for ((sourceName, url) in sourcesMap.entries) {
+                                    OutlinedButton(
+                                        onClick = { uriHandler.openUri(url) },
+                                        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)
+                                    ) {
+                                        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                                            Text(text = sourceName)
+                                            Icon(
+                                                Icons.Default.ChevronRight,
+                                                contentDescription = stringResource(id = R.string.cd_open_link),
+                                                modifier = Modifier.size(16.dp)
+                                            )
+                                        }
+                                    }
                                 }
+                            } else {
+                                Text(
+                                    text = stringResource(id = R.string.msg_no_sources),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
                             }
-                        }
+                        } ?: Text(
+                            text = stringResource(id = R.string.msg_no_sources),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
                     }
                 }
             }
@@ -505,25 +649,3 @@ fun SpecRow(label: String, value: String) {
         Text(text = value, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f, fill = false), textAlign = androidx.compose.ui.text.style.TextAlign.End)
     }
 }
-
-data class TrimMock(val id: String, val name: String, val availableEngineIds: List<String>)
-data class TrimDataMock(
-    val transmissionType: String, val transmissionTraction: String, val transmissionGears: Int,
-    val layoutAlignment: String, val layoutPosition: String, val platformName: String,
-    val lengthMm: Int, val widthMm: Int, val heightMm: Int, val wheelbaseMm: Int, val weightKg: Int,
-    val bootCapacityL: Int, val fuelTankL: Int, val steeringAssist: String,
-    val suspensionFront: String, val suspensionRear: String,
-    val topSpeedKmh: Int, val acceleration: Double,
-    val consumptionUrbanEth: Double, val consumptionRoadEth: Double,
-    val consumptionUrbanGas: Double, val consumptionRoadGas: Double,
-    val autonomyUrbanEth: Int, val autonomyRoadEth: Int,
-    val autonomyUrbanGas: Int, val autonomyRoadGas: Int,
-    val sources: Map<String, String>
-)
-data class EngineDataMock(
-    val name: String, val family: String, val layout: String, val cylinders: Int, val displacement: Int,
-    val boreMm: Double, val strokeMm: Double, val valves: Int, val valvetrain: String, val camshaftDrive: String,
-    val aspiration: String, val fuelSystem: String, val compressionRatio: Double, val tappets: String,
-    val powerEthanol: Double, val powerRpmEthanol: Int, val torqueEthanol: Double, val torqueRpmEthanol: Int,
-    val powerGasoline: Double, val powerRpmGasoline: Int, val torqueGasoline: Double, val torqueRpmGasoline: Int
-)

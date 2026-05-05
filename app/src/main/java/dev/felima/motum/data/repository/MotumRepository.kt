@@ -110,13 +110,23 @@ class MotumRepository(
                             val jsonString = String(bytes, Charsets.UTF_8)
                             try {
                                 if (jsonString.contains("\"trim_name\"")) {
-                                    trimAdapter.fromJson(jsonString)?.let { trims.add(it.toEntity()) }
+                                    trimAdapter.fromJson(jsonString)
+                                        ?.let { trims.add(it.toEntity()) }
                                 } else if (jsonString.contains("\"production_years\"")) {
-                                    generationAdapter.fromJson(jsonString)?.let { generations.add(it.toEntity()) }
-                                } else if (jsonString.contains("\"family_id\"") && jsonString.contains("\"tunes\"")) {
-                                    engineAdapter.fromJson(jsonString)?.let { engines.add(it.toEntity()) }
-                                } else if (jsonString.contains("\"introduced_year\"") && !jsonString.contains("\"platform_families\"")) {
-                                    platformAdapter.fromJson(jsonString)?.let { platforms.add(it.toEntity()) }
+                                    generationAdapter.fromJson(jsonString)
+                                        ?.let { generations.add(it.toEntity()) }
+                                } else if (jsonString.contains("\"family_id\"") && jsonString.contains(
+                                        "\"tunes\""
+                                    )
+                                ) {
+                                    engineAdapter.fromJson(jsonString)
+                                        ?.let { engines.add(it.toEntity()) }
+                                } else if (jsonString.contains("\"introduced_year\"") && !jsonString.contains(
+                                        "\"platform_families\""
+                                    )
+                                ) {
+                                    platformAdapter.fromJson(jsonString)
+                                        ?.let { platforms.add(it.toEntity()) }
                                 }
                             } catch (e: Exception) {
                                 Log.e("MotumRepo", "Error processing file: ${zipEntry.name}", e)
@@ -153,6 +163,7 @@ class MotumRepository(
             }
         }
     }
+
     private suspend fun downloadAndProcessZip(url: String, onProgress: (Float) -> Unit) {
         val responseBody = api.downloadDatabaseZip(url)
         val zipFile = File(context.cacheDir, "motum_db_temp.zip")
@@ -173,7 +184,10 @@ class MotumRepository(
                 }
             }
         }
-        Log.d("MotumRepo", "Zip file downloaded and saved in cache. Size: ${zipFile.length() / 1024} KB")
+        Log.d(
+            "MotumRepo",
+            "Zip file downloaded and saved in cache. Size: ${zipFile.length() / 1024} KB"
+        )
 
         onProgress(0.85f)
 
@@ -219,7 +233,10 @@ class MotumRepository(
             }
         }
 
-        Log.d("MotumRepo", "Unzip sucessefully! Founded: Trims: ${trims.size}, Gens: ${generations.size}, Engines: ${engines.size}, Plats: ${platforms.size}")
+        Log.d(
+            "MotumRepo",
+            "Unzip sucessefully! Founded: Trims: ${trims.size}, Gens: ${generations.size}, Engines: ${engines.size}, Plats: ${platforms.size}"
+        )
 
         onProgress(0.95f)
 
@@ -244,5 +261,25 @@ class MotumRepository(
     private fun saveLocalVersion(version: Long) {
         val prefs = context.getSharedPreferences("motum_prefs", Context.MODE_PRIVATE)
         prefs.edit().putLong("db_version", version).apply()
+    }
+
+    suspend fun getAllGenerations(): List<GenerationEntity> {
+        return database.generationDao().getAllGenerations()
+    }
+
+    suspend fun getGenerationById(id: String): GenerationEntity? {
+        return database.generationDao().getGenerationById(id)
+    }
+
+    suspend fun getTrimsByBaseId(baseId: String): List<TrimEntity> {
+        return database.trimDao().getTrimsForGenerationList(baseId)
+    }
+
+    suspend fun getPlatformById(id: String): PlatformEntity? {
+        return database.platformDao().getPlatformById(id)
+    }
+
+    suspend fun getEngineById(id: String): EngineEntity? {
+        return database.engineDao().getEngineById(id)
     }
 }

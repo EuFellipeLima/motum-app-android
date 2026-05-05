@@ -16,7 +16,7 @@
     <string name="coming_soon_engines">Engines Database Coming Soon...</string>
     <string name="coming_soon_platforms">Platforms Database Coming Soon...</string>
 
-    // Settings
+    <!-- Settings -->
     <string name="settings_header_appearance">Appearance</string>
     <string name="settings_header_units">Units</string>
     <string name="settings_header_about">About</string>
@@ -64,7 +64,7 @@
     <string name="updater_stage_saving">Saving to database…</string>
     <string name="updater_stage_finishing">Finishing up…</string>
 
-    // Vehicles Screen
+    <!-- Vehicles Screen -->
     <string name="screen_brands">Brands</string>
     <string name="screen_models">Models</string>
     <string name="screen_generations">Generations</string>
@@ -169,4 +169,19 @@
     <string name="val_brake_vent_disc">Vented Disc</string>
     <string name="val_brake_solid_disc">Solid Disc</string>
     <string name="val_brake_drum">Drum</string>
+
+    <!-- Fallback Messages -->
+    <string name="error_db_empty">Database is empty. Please update the app.</string>
+    <string name="state_loading">Loading…</string>
+
+    <!-- UI Elements -->
+    <string name="msg_no_sources">No sources provided</string>
+    <string name="label_present">Present</string>
+    <string name="label_urban">(Urban)</string>
+    <string name="label_road">(Road)</string>
+
+    <!-- Content Descriptions (Accessibility) -->
+    <string name="cd_brand_logo">%s Logo</string>
+    <string name="cd_car_placeholder">Car image placeholder</string>
+    <string name="cd_open_link">Open link</string>
 </resources>

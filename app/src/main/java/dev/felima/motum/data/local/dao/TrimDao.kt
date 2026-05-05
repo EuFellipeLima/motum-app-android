@@ -17,4 +17,7 @@ interface TrimDao {
 
     @Query("SELECT * FROM trims WHERE id = :trimId")
     suspend fun getTrimById(trimId: String): TrimEntity?
+
+    @Query("SELECT * FROM trims WHERE base_id = :generationId ORDER BY year DESC")
+    suspend fun getTrimsForGenerationList(generationId: String): List<TrimEntity>
 }

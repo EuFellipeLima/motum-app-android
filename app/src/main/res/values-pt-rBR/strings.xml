@@ -16,7 +16,7 @@
     <string name="coming_soon_engines">Banco de dados de Motores em breve...</string>
     <string name="coming_soon_platforms">Banco de dados de Plataformas em breve...</string>
 
-    // Settings
+    <!-- Settings -->
     <string name="settings_header_appearance">Aparência</string>
     <string name="settings_header_units">Unidades</string>
     <string name="settings_header_about">Sobre</string>
@@ -43,11 +43,15 @@
     <string name="about_title">Sobre o %s</string>
     <string name="about_version">Versão %s</string>
 
-    // Updater
+    <!-- Updater -->
     <string name="updater_title_available">Atualização de Banco de Dados disponível</string>
-    <string name="updater_changelog_sample_1">- Adicionado Volkswagen Gol G4 (2006)</string>
-    <string name="updater_changelog_sample_2">- Adicionado Chevrolet Corsa B (1998)</string>
-    <string name="updater_changelog_sample_3">- Corrigido especificações de torque para motores EA111</string>
+    <string name="updater_changelog_vehicles">%d novos veículos adicionados</string>
+    <string name="updater_changelog_engines">%d novos motores adicionados</string>
+    <string name="updater_changelog_platforms">%d novas plataformas adicionadas</string>
+    <string name="updater_changelog_bug_fixes">Correções de bugs e melhorias de desempenho</string>
+    <string name="updater_changelog_view_details">Ver detalhes</string>
+    <string name="updater_changelog_hide_details">Ocultar detalhes</string>
+    <string name="updater_changelog_loading">Buscando novidades…</string>
     <string name="updater_button_dismiss">Agora não</string>
     <string name="updater_button_update">Atualizar Banco de Dados</string>
     <string name="updater_status_downloading">Baixando e Instalando…</string>
@@ -55,12 +59,13 @@
     <string name="updater_title_complete">Atualização concluída!</string>
     <string name="updater_msg_complete">Seu banco de dados offline está pronto para acelerar.</string>
     <string name="updater_button_complete">Entendido</string>
-    <string name="updater_stage_connecting">Connecting to server…</string>
-    <string name="updater_stage_downloading">Downloading database…</string>
-    <string name="updater_stage_extracting">Extracting files…</string>
-    <string name="updater_stage_saving">Saving to database…</string>
-    <string name="updater_stage_finishing">Finishing up…</string>
+    <string name="updater_stage_connecting">Conectando ao servidor…</string>
+    <string name="updater_stage_downloading">Baixando banco de dados…</string>
+    <string name="updater_stage_extracting">Extraindo arquivos…</string>
+    <string name="updater_stage_saving">Salvando no banco de dados…</string>
+    <string name="updater_stage_finishing">Finalizando…</string>
 
+    <!-- Vehicles Screen -->
     <string name="screen_brands">Montadoras</string>
     <string name="screen_models">Modelos</string>
     <string name="screen_generations">Gerações</string>
@@ -165,4 +170,19 @@
     <string name="val_brake_vent_disc">Disco Ventilado</string>
     <string name="val_brake_solid_disc">Disco Sólido</string>
     <string name="val_brake_drum">Tambor</string>
+
+    <!-- Fallback Messages -->
+    <string name="error_db_empty">O banco de dados está vazio. Por favor, atualize o aplicativo.</string>
+    <string name="state_loading">Carregando…</string>
+
+    <!-- UI Elements -->
+    <string name="msg_no_sources">Nenhuma fonte fornecida</string>
+    <string name="label_present">Presente</string>
+    <string name="label_urban">(Urbano)</string>
+    <string name="label_road">(Rodoviário)</string>
+
+    <!-- Content Descriptions (Accessibility) -->
+    <string name="cd_brand_logo">Logo da %s</string>
+    <string name="cd_car_placeholder">Espaço reservado para foto do carro</string>
+    <string name="cd_open_link">Abrir link</string>
 </resources>

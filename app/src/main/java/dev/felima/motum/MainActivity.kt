@@ -71,6 +71,7 @@ import dev.felima.motum.data.repository.MotumRepository
 import dev.felima.motum.ui.components.UpdateModal
 import dev.felima.motum.ui.theme.MotumTheme
 import dev.felima.motum.ui.viewmodels.MotumViewModel
+import dev.felima.motum.ui.viewmodels.VehiclesViewModel
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
@@ -86,6 +87,8 @@ class MainActivity : ComponentActivity() {
         )
 
         val viewModel = MotumViewModel(repository)
+
+        val vehiclesViewModel = VehiclesViewModel(repository)
 
         setContent {
             val prefs = getSharedPreferences("motum_prefs", Context.MODE_PRIVATE)
@@ -113,7 +116,8 @@ class MainActivity : ComponentActivity() {
                             themePref = newTheme
                             prefs.edit().putInt("selected_theme", newTheme).apply()
                          },
-                         viewModel = viewModel
+                         viewModel = viewModel,
+                         vehiclesViewModel = vehiclesViewModel
                      )
                 }
             }
@@ -132,7 +136,8 @@ fun MotumMainScreen(
     selectedTab: Int,
     onTabChange: (Int) -> Unit,
     onThemeChange: (Int) -> Unit,
-    viewModel: MotumViewModel?
+    viewModel: MotumViewModel?,
+    vehiclesViewModel: VehiclesViewModel?
 ) {
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
 
@@ -385,7 +390,7 @@ fun MotumMainScreen(
                     .nestedScroll(scrollBehavior.nestedScrollConnection)
             ) {
                 when (selectedTab) {
-                    0 -> dev.felima.motum.ui.screens.VehiclesScreen()
+                    0 -> dev.felima.motum.ui.screens.VehiclesScreen(viewModel = vehiclesViewModel!!)
 
                     1 -> Text(
                         stringResource(R.string.coming_soon_engines),
@@ -432,7 +437,8 @@ fun GreetingPreview() {
             selectedTab = 0,
             onTabChange = {},
             onThemeChange = {},
-            viewModel = null
+            viewModel = null,
+            vehiclesViewModel = null
         )
     }
 }

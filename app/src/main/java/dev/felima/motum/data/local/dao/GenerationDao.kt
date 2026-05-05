@@ -18,4 +18,7 @@ interface GenerationDao {
 
     @Query("SELECT * FROM generations WHERE id = :generationId")
     suspend fun getGenerationById(generationId: String): GenerationEntity?
+
+    @Query("SELECT * FROM generations")
+    suspend fun getAllGenerations(): List<GenerationEntity>
 }

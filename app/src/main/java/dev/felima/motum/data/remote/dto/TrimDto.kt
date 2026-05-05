@@ -2,7 +2,9 @@ package dev.felima.motum.data.remote.dto
 
 import com.squareup.moshi.JsonClass
 import dev.felima.motum.data.local.entities.AutonomyRoom
+import dev.felima.motum.data.local.entities.ChassisRoom
 import dev.felima.motum.data.local.entities.DimensionsRoom
+import dev.felima.motum.data.local.entities.EngineLayoutRoom
 import dev.felima.motum.data.local.entities.PerformanceRoom
 import dev.felima.motum.data.local.entities.TransmissionRoom
 import dev.felima.motum.data.local.entities.TrimEntity
@@ -16,9 +18,12 @@ data class TrimDto(
     val engine_id: String,
 
     val transmission: TransmissionDto,
+    val engine_layout: EngineLayoutDto?,
     val dimensions: DimensionsDto,
+    val chassis: ChassisDto?,
     val performance: PerformanceDto,
-    val autonomy: AutonomyDto
+    val autonomy: AutonomyDto,
+    val sources: Map<String, String>?
 )
 
 @JsonClass(generateAdapter = true)
@@ -30,14 +35,33 @@ data class TransmissionDto(
 )
 
 @JsonClass(generateAdapter = true)
+data class EngineLayoutDto(
+    val alignment: String?,
+    val position: String?
+)
+
+@JsonClass(generateAdapter = true)
 data class DimensionsDto(
     val length_mm: Int,
     val width_mm: Int,
     val height_mm: Int,
     val wheelbase_mm: Int,
     val weight_kg: Int,
+    val payload_kg: Int?,
     val boot_capacity_l: Int,
     val fuel_tank_l: Int
+)
+
+@JsonClass(generateAdapter = true)
+data class ChassisDto(
+    val steering_assist: String?,
+    val turning_circle_m: Double?,
+    val suspension_front: String?,
+    val suspension_rear: String?,
+    val brakes_front: String?,
+    val brakes_rear: String?,
+    val tires_front: String?,
+    val tires_rear: String?
 )
 
 @JsonClass(generateAdapter = true)
@@ -77,6 +101,11 @@ fun TrimDto.toEntity(): TrimEntity {
             gearboxCode = this.transmission.gearboxCode
         ),
 
+        engine_layout = EngineLayoutRoom(
+            alignment = this.engine_layout?.alignment,
+            position = this.engine_layout?.position
+        ),
+
         dimensions = DimensionsRoom(
             length_mm = this.dimensions.length_mm,
             width_mm = this.dimensions.width_mm,
@@ -85,6 +114,17 @@ fun TrimDto.toEntity(): TrimEntity {
             weight_kg = this.dimensions.weight_kg,
             boot_capacity_l = this.dimensions.boot_capacity_l,
             fuel_tank_l = this.dimensions.fuel_tank_l
+        ),
+
+        chassis = ChassisRoom(
+            steering_assist = this.chassis?.steering_assist,
+            turning_circle_m = this.chassis?.turning_circle_m,
+            suspension_front = this.chassis?.suspension_front,
+            suspension_rear = this.chassis?.suspension_rear,
+            brakes_front = this.chassis?.brakes_front,
+            brakes_rear = this.chassis?.brakes_rear,
+            tires_front = this.chassis?.tires_front,
+            tires_rear = this.chassis?.tires_rear
         ),
 
         performance = PerformanceRoom(
@@ -105,6 +145,8 @@ fun TrimDto.toEntity(): TrimEntity {
             road_gasoline_km = this.autonomy.road_gasoline_km,
             urban_diesel_km = this.autonomy.urban_diesel_km,
             road_diesel_km = this.autonomy.road_diesel_km
-        )
+        ),
+
+        sources = this.sources
     )
 }

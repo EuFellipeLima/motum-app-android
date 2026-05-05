@@ -5,12 +5,14 @@ import android.content.Context
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
+import androidx.room.TypeConverters
 import dev.felima.motum.data.local.dao.EngineDao
 import dev.felima.motum.data.local.dao.GenerationDao
 import dev.felima.motum.data.local.dao.PlatformDao
 import dev.felima.motum.data.local.dao.TrimDao
 import dev.felima.motum.data.local.entities.EngineEntity
 import dev.felima.motum.data.local.entities.GenerationEntity
+import dev.felima.motum.data.local.entities.MapStringStringConverter
 import dev.felima.motum.data.local.entities.PlatformEntity
 import dev.felima.motum.data.local.entities.TrimEntity
 
@@ -21,9 +23,11 @@ import dev.felima.motum.data.local.entities.TrimEntity
         PlatformEntity::class,
         TrimEntity::class
     ],
-    version = 1,
+    version = 2,
     exportSchema = false
 )
+
+@TypeConverters(MapStringStringConverter::class)
 abstract class MotumDatabase : RoomDatabase() {
     abstract fun trimDao(): TrimDao
     abstract fun generationDao(): GenerationDao
