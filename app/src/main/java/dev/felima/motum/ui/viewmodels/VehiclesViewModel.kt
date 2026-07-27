@@ -36,6 +36,7 @@ class VehiclesViewModel(private val repository: MotumRepository) : ViewModel() {
 
     fun loadGenerations(modelId: String) {
         viewModelScope.launch {
+            // TODO: Implement getGenerationsByModelId(modelId) in DAO/Repository to avoid fetching mixed cars from different models
             _generations.value = repository.getAllGenerations()
         }
     }

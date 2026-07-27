@@ -25,7 +25,7 @@ fun SettingsScreen(
     val context = LocalContext.current
     val prefs = remember { context.getSharedPreferences("motum_prefs", android.content.Context.MODE_PRIVATE) }
 
-    var themeOptions = listOf(stringResource(id = R.string.theme_system),
+    val themeOptions = listOf(stringResource(id = R.string.theme_system),
         stringResource(id = R.string.theme_light),
         stringResource(id = R.string.theme_dark))
 
