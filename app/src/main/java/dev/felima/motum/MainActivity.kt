@@ -20,6 +20,7 @@ import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.CloudDone
 import androidx.compose.material.icons.filled.CloudDownload
 import androidx.compose.material.icons.filled.DirectionsCar
+import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.outlined.AccountTree
@@ -126,7 +127,7 @@ class MainActivity : ComponentActivity() {
 }
 
 enum class UpdateStatus {
-    IDLE, AVAILABLE, DOWNLOADING, READY_TO_INSTALL
+    IDLE, AVAILABLE, DOWNLOADING, READY_TO_INSTALL, FAILED
 }
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalMaterial3Api::class)
@@ -165,6 +166,14 @@ fun MotumMainScreen(
     val downloadProgress by viewModel?.downloadProgress?.collectAsState(initial = 0f) ?: remember { mutableFloatStateOf(0f) }
     val currentStageId by viewModel?.currentStage?.collectAsState(initial = R.string.updater_stage_connecting) ?: remember { mutableIntStateOf(R.string.updater_stage_connecting) }
     val updateInfo by viewModel?.updateInfo?.collectAsState() ?: remember { mutableStateOf(null) }
+
+    val updateError by viewModel?.updateError?.collectAsState() ?: remember { mutableStateOf(null) }
+
+    LaunchedEffect(updateError) {
+        if (updateError != null) {
+            updateStatus = UpdateStatus.FAILED
+        }
+    }
 
     LaunchedEffect(Unit) {
         viewModel?.checkForUpdates()
@@ -295,6 +304,11 @@ fun MotumMainScreen(
                                 UpdateStatus.READY_TO_INSTALL -> {
                                     IconButton(onClick = { showUpdateModal = true }) {
                                         Icon(Icons.Default.CloudDone, "Ready", tint = Color(0xFF4CAF50))
+                                    }
+                                }
+                                UpdateStatus.FAILED -> {
+                                    IconButton(onClick = { showUpdateModal = true }) {
+                                        Icon(Icons.Default.ErrorOutline, "Failed", tint = MaterialTheme.colorScheme.error)
                                     }
                                 }
                                 UpdateStatus.IDLE -> {}

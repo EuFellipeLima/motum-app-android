@@ -4,7 +4,7 @@
     <string name="app_title_caps" translatable="false">MOTUM</string>
 
     <string name="update_available">Update Available</string>
-    <string name="update_downloading">Downloading...</string>
+    <string name="update_downloading">Downloading…</string>
     <string name="update_ready">Ready!</string>
 
     <string name="tab_vehicles">Vehicles</string>
@@ -12,9 +12,9 @@
     <string name="tab_platforms">Platforms</string>
     <string name="tab_settings">Settings</string>
 
-    <string name="coming_soon_vehicles">Vehicles Database Coming Soon...</string>
-    <string name="coming_soon_engines">Engines Database Coming Soon...</string>
-    <string name="coming_soon_platforms">Platforms Database Coming Soon...</string>
+    <string name="coming_soon_vehicles">Vehicles Database Coming Soon…</string>
+    <string name="coming_soon_engines">Engines Database Coming Soon…</string>
+    <string name="coming_soon_platforms">Platforms Database Coming Soon…</string>
 
     <!-- Settings -->
     <string name="settings_header_appearance">Appearance</string>
@@ -64,6 +64,11 @@
     <string name="updater_stage_saving">Saving to database…</string>
     <string name="updater_stage_finishing">Finishing up…</string>
 
+    <!-- Updater Failed State -->
+    <string name="updater_title_failed">Update Failed</string>
+    <string name="updater_msg_failed_unknown">An unknown error occurred while downloading the database. Please check your connection and try again.</string>
+    <string name="updater_button_retry">Try Again</string>
+
     <!-- Vehicles Screen -->
     <string name="screen_brands">Brands</string>
     <string name="screen_models">Models</string>
@@ -99,7 +104,7 @@
     <string name="spec_torque_flex">Torque (Eth/Gas)</string>
     <string name="spec_torque_eth">Torque (Eth)</string>
     <string name="spec_torque_gas">Torque (Gas)</string>
-    <string name="spec_0_100">0-100 km/h</string>
+    <string name="spec_0_100">0–100 km/h</string>
     <string name="spec_top_speed">Top Speed</string>
     <string name="spec_bore_stroke">Bore x Stroke</string>
     <string name="spec_compression">Compression Ratio</string>

@@ -18,6 +18,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CloudDone
 import androidx.compose.material.icons.filled.CloudSync
+import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.outlined.CloudDownload
@@ -33,6 +34,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import dev.felima.motum.UpdateStatus
 import kotlinx.coroutines.delay
@@ -97,6 +99,16 @@ fun UpdateModal(
                         onDismiss = {
                             onStatusChange(UpdateStatus.IDLE)
                             onDismiss()
+                        }
+                    )
+
+                    UpdateStatus.FAILED -> UpdateFailedContent(
+                        onDismiss = {
+                            onStatusChange(UpdateStatus.IDLE)
+                            onDismiss()
+                        },
+                        onRetry = {
+                            onStatusChange(UpdateStatus.DOWNLOADING)
                         }
                     )
 
@@ -322,5 +334,69 @@ fun UpdateReadyContent(onDismiss: () -> Unit) {
         modifier = Modifier.fillMaxWidth()
     ) {
        Text((stringResource(R.string.updater_button_complete)))
+    }
+}
+
+@Composable
+fun UpdateFailedContent(onDismiss: () -> Unit, onRetry: () -> Unit) {
+    Icon(
+        imageVector = Icons.Default.ErrorOutline,
+        contentDescription = "Update Failed",
+        modifier = Modifier.size(64.dp),
+        tint = MaterialTheme.colorScheme.error
+    )
+    Spacer(modifier = Modifier.height(16.dp))
+    Text(
+        text = stringResource(R.string.updater_title_failed),
+        style = MaterialTheme.typography.headlineSmall,
+        fontWeight = FontWeight.Bold,
+        color = MaterialTheme.colorScheme.error
+    )
+    Spacer(modifier = Modifier.height(8.dp))
+    Text(
+        text = stringResource(R.string.updater_msg_failed_unknown),
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        textAlign = TextAlign.Center
+    )
+    Spacer(modifier = Modifier.height(32.dp))
+
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween
+    ) {
+        val dismissInteractionSource = remember { MutableInteractionSource() }
+        val isDismissPressed by dismissInteractionSource.collectIsPressedAsState()
+        val isDismissHovered by dismissInteractionSource.collectIsHoveredAsState()
+        val dismissCornerRadius by animateDpAsState(
+            targetValue = if (isDismissPressed || isDismissHovered) 12.dp else 50.dp,
+            animationSpec = tween(250),
+            label = "DismissCornerRadiusAnimation"
+        )
+        OutlinedButton(
+            onClick = onDismiss,
+            interactionSource = dismissInteractionSource,
+            shape = RoundedCornerShape(dismissCornerRadius),
+        ) {
+            Text(stringResource(R.string.updater_button_dismiss), color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+
+        val retryInteractionSource = remember { MutableInteractionSource() }
+        val isRetryPressed by retryInteractionSource.collectIsPressedAsState()
+        val isRetryHovered by retryInteractionSource.collectIsHoveredAsState()
+        val retryCornerRadius by animateDpAsState(
+            targetValue = if (isRetryPressed || isRetryHovered) 12.dp else 50.dp,
+            animationSpec = tween(250),
+            label = "RetryCornerRadiusAnimation"
+        )
+        Button(
+            onClick = onRetry,
+            interactionSource = retryInteractionSource,
+            shape = RoundedCornerShape(retryCornerRadius),
+            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
+        ) {
+            Text(stringResource(R.string.updater_button_retry))
+        }
+
     }
 }

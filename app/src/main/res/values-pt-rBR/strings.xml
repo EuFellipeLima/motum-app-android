@@ -4,7 +4,7 @@
     <string name="app_title_caps" translatable="false">MOTUM</string>
 
     <string name="update_available">Atualização disponível</string>
-    <string name="update_downloading">Baixando...</string>
+    <string name="update_downloading">Baixando…</string>
     <string name="update_ready">Pronto!</string>
 
     <string name="tab_vehicles">Veículos</string>
@@ -12,9 +12,9 @@
     <string name="tab_platforms">Plataformas</string>
     <string name="tab_settings">Ajustes</string>
 
-    <string name="coming_soon_vehicles">Banco de dados de Veículos em breve...</string>
-    <string name="coming_soon_engines">Banco de dados de Motores em breve...</string>
-    <string name="coming_soon_platforms">Banco de dados de Plataformas em breve...</string>
+    <string name="coming_soon_vehicles">Banco de dados de Veículos em breve…</string>
+    <string name="coming_soon_engines">Banco de dados de Motores em breve…</string>
+    <string name="coming_soon_platforms">Banco de dados de Plataformas em breve…</string>
 
     <!-- Settings -->
     <string name="settings_header_appearance">Aparência</string>
@@ -64,6 +64,11 @@
     <string name="updater_stage_extracting">Extraindo arquivos…</string>
     <string name="updater_stage_saving">Salvando no banco de dados…</string>
     <string name="updater_stage_finishing">Finalizando…</string>
+
+    <!-- Updater Failed State -->
+    <string name="updater_title_failed">Falha na Atualização</string>
+    <string name="updater_msg_failed_unknown">Ocorreu um erro desconhecido ao baixar o banco de dados. Verifique sua conexão e tente novamente.</string>
+    <string name="updater_button_retry">Tentar Novamente</string>
 
     <!-- Vehicles Screen -->
     <string name="screen_brands">Montadoras</string>
