@@ -55,8 +55,11 @@ class MotumRepository(
     suspend fun syncDatabase(
         version: VersionDto,
         onProgress: (Float) -> Unit,
-        onStageChange: (Int) -> Unit
+        onStageChange: (Int) -> Unit,
+        onError: (String) -> Unit
     ) {
+        val zipFile = File(context.cacheDir, "motum_db_temp.zip")
+
         withContext(Dispatchers.IO) {
             try {
                 Log.d("MotumRepo", "Starting update process...")
@@ -64,7 +67,6 @@ class MotumRepository(
                 delay(800)
 
                 val responseBody = api.downloadDatabaseZip(version.downloadUrl)
-                val zipFile = File(context.cacheDir, "motum_db_temp.zip")
 
                 val totalBytes = responseBody.contentLength()
                 var downloadedBytes = 0L
@@ -147,10 +149,6 @@ class MotumRepository(
                 database.engineDao().insertEngines(engines)
                 database.trimDao().insertTrims(trims)
 
-                if (zipFile.exists()) {
-                    zipFile.delete()
-                }
-
                 saveLocalVersion(version.versionCode)
 
                 delay(600)
@@ -160,6 +158,12 @@ class MotumRepository(
 
             } catch (e: Exception) {
                 Log.e("MotumRepo", "Error syncing database: ${e.message}", e)
+                onError(e.message ?: "Unknown network error")
+            } finally {
+                if (zipFile.exists()) {
+                    zipFile.delete()
+                    Log.d("MotumRepo", "Temporary zip file deleted.")
+                }
             }
         }
     }

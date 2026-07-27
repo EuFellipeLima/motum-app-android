@@ -23,6 +23,9 @@ class MotumViewModel(
     private val _currentStage = MutableStateFlow(R.string.updater_stage_connecting)
     val currentStage: StateFlow<Int> = _currentStage.asStateFlow()
 
+    private val _updateError = MutableStateFlow<String?>(null)
+    val updateError: StateFlow<String?> = _updateError.asStateFlow()
+
     fun checkForUpdates() {
         viewModelScope.launch {
             _updateInfo.value = repository.checkAvailability()
@@ -34,10 +37,13 @@ class MotumViewModel(
 
         viewModelScope.launch {
             _downloadProgress.value = 0f
+            _updateError.value = null
+
             repository.syncDatabase(
                 version = version,
                 onProgress = { progress -> _downloadProgress.value = progress },
-                onStageChange = { stageStringId -> _currentStage.value = stageStringId }
+                onStageChange = { stageStringId -> _currentStage.value = stageStringId },
+                onError = { errorMessage -> _updateError.value = errorMessage }
             )
         }
     }
