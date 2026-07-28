@@ -54,7 +54,7 @@ fun UpdateModal(
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
-    LaunchedEffect(progress) {
+    LaunchedEffect(progress, status) {
         if (progress >= 1.0f && status == UpdateStatus.DOWNLOADING) {
             delay(500)
             onStatusChange(UpdateStatus.READY_TO_INSTALL)

@@ -180,11 +180,11 @@ fun MotumMainScreen(
     }
 
     LaunchedEffect(updateInfo) {
-        if (updateInfo != null && !hasAutoOpened) {
+        if (updateInfo != null && viewModel?.hasAutoOpened == false) {
             updateStatus = UpdateStatus.AVAILABLE
             showUpdateModal = true
-            hasAutoOpened = true
-        } else if (updateInfo != null && hasAutoOpened && updateStatus == UpdateStatus.IDLE) {
+            viewModel.hasAutoOpened = true
+        } else if (updateInfo != null && viewModel?.hasAutoOpened == true && updateStatus == UpdateStatus.IDLE) {
             updateStatus = UpdateStatus.AVAILABLE
         }
     }
@@ -436,7 +436,14 @@ fun MotumMainScreen(
                         viewModel?.startUpdate()
                     }
                 },
-                onDismiss = { showUpdateModal = false }
+                onDismiss = {
+                    showUpdateModal = false
+
+                    if (downloadProgress >= 1.0f) {
+                        viewModel?.resetUpdateState()
+                        updateStatus = UpdateStatus.IDLE
+                    }
+                }
             )
         }
     }
