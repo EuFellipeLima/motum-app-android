@@ -5,6 +5,7 @@ import android.util.Log
 import com.squareup.moshi.Moshi
 import dev.felima.motum.R
 import dev.felima.motum.data.local.MotumDatabase
+import dev.felima.motum.data.local.dao.ModelGroup
 import dev.felima.motum.data.local.entities.EngineEntity
 import dev.felima.motum.data.local.entities.GenerationEntity
 import dev.felima.motum.data.local.entities.PlatformEntity
@@ -18,6 +19,7 @@ import dev.felima.motum.data.remote.dto.VersionDto
 import dev.felima.motum.data.remote.dto.toEntity
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.FileInputStream
@@ -178,10 +180,6 @@ class MotumRepository(
         prefs.edit().putLong("db_version", version).apply()
     }
 
-    suspend fun getAllGenerations(): List<GenerationEntity> {
-        return database.generationDao().getAllGenerations()
-    }
-
     suspend fun getGenerationById(id: String): GenerationEntity? {
         return database.generationDao().getGenerationById(id)
     }
@@ -196,5 +194,17 @@ class MotumRepository(
 
     suspend fun getEngineById(id: String): EngineEntity? {
         return database.engineDao().getEngineById(id)
+    }
+
+    fun getDistinctBrandsFlow(): Flow<List<String>> {
+        return database.generationDao().getDistinctBrandsFlow()
+    }
+
+    suspend fun getModelsByBrand(brandId: String): List<ModelGroup> {
+        return database.generationDao().getModelsByBrand(brandId)
+    }
+
+    suspend fun getGenerationsByModel(brandId: String, modelName: String): List<GenerationEntity> {
+        return database.generationDao().getGenerationsByModel(brandId, modelName)
     }
 }

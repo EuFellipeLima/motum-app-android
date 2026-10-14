@@ -15,12 +15,11 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
 class VehiclesViewModel(private val repository: MotumRepository) : ViewModel() {
-    val brands = listOf(
-        Brand("volkswagen", "Volkswagen", "ic_vw")
-    )
-    val models = listOf(
-        CarModel("vw_gol", "Gol", 1)
-    )
+    private val _brands = MutableStateFlow<List<Brand>>(emptyList())
+    val brands: StateFlow<List<Brand>> = _brands.asStateFlow()
+
+    private val _models = MutableStateFlow<List<CarModel>>(emptyList())
+    val models: StateFlow<List<CarModel>> = _models.asStateFlow()
 
     private val _generations = MutableStateFlow<List<GenerationEntity>>(emptyList())
     val generations: StateFlow<List<GenerationEntity>> = _generations.asStateFlow()
@@ -28,16 +27,48 @@ class VehiclesViewModel(private val repository: MotumRepository) : ViewModel() {
     private val _trims = MutableStateFlow<List<TrimEntity>>(emptyList())
     val trims: StateFlow<List<TrimEntity>> = _trims.asStateFlow()
 
+    private val _currentGeneration = MutableStateFlow<GenerationEntity?>(null)
+    val currentGeneration: StateFlow<GenerationEntity?> = _currentGeneration.asStateFlow()
+
     private val _currentPlatform = MutableStateFlow<PlatformEntity?>(null)
     val currentPlatform: StateFlow<PlatformEntity?> = _currentPlatform.asStateFlow()
 
     private val _currentEngine = MutableStateFlow<EngineEntity?>(null)
     val currentEngine: StateFlow<EngineEntity?> = _currentEngine.asStateFlow()
 
-    fun loadGenerations(modelId: String) {
+    init {
+        observeBrands()
+    }
+
+    private fun observeBrands() {
         viewModelScope.launch {
-            // TODO: Implement getGenerationsByModelId(modelId) in DAO/Repository to avoid fetching mixed cars from different models
-            _generations.value = repository.getAllGenerations()
+            repository.getDistinctBrandsFlow().collect { brandsIds ->
+                _brands.value = brandsIds.map { id ->
+                    Brand(
+                        id = id,
+                        name = id.replaceFirstChar { it.uppercase() },
+                        logoPath = "ic_${id.lowercase()}"
+                    )
+                }
+            }
+        }
+    }
+
+    fun loadModels(brandId: String) {
+        viewModelScope.launch {
+            _models.value = repository.getModelsByBrand(brandId).map { group ->
+                CarModel(
+                    id = group.model,
+                    name = group.model,
+                    genCount = group.genCount
+                )
+            }
+        }
+    }
+
+    fun loadGenerations(brandId: String, modelName: String) {
+        viewModelScope.launch {
+            _generations.value = repository.getGenerationsByModel(brandId, modelName)
         }
     }
 
@@ -47,6 +78,7 @@ class VehiclesViewModel(private val repository: MotumRepository) : ViewModel() {
             _trims.value = genTrims
 
             repository.getGenerationById(genId)?.let { generation ->
+                _currentGeneration.value = generation
                 _currentPlatform.value = repository.getPlatformById(generation.platform_id)
             }
 

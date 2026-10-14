@@ -57,24 +57,30 @@ fun VehiclesScreen(
         popExitTransition = { slideOutOfContainer(AnimatedContentTransitionScope.SlideDirection.Right, animationSpec = tween(300)) }
     ) {
         composable("brands") {
+            val brands by viewModel.brands.collectAsState()
             BrandsGrid(
-                brands = viewModel.brands,
+                brands = brands,
                 onBrandClick = { id -> navController.navigate("models/$id") }
             )
         }
         composable("models/{brandId}") { backStackEntry ->
             val brandId = backStackEntry.arguments?.getString("brandId") ?: ""
+
+            LaunchedEffect(brandId) { viewModel.loadModels(brandId) }
+            val models by viewModel.models.collectAsState()
+
             ModelsList(
                 brandId = brandId,
-                models = viewModel.models,
+                models = models,
                 onBackClick = { navController.popBackStack() },
-                onModelClick = { id -> navController.navigate("generations/$id") }
+                onModelClick = { modelName -> navController.navigate("generations/$brandId/$modelName") }
             )
         }
-        composable("generations/{modelId}") { backStackEntry ->
+        composable("generations/{brandId}/{modelId}") { backStackEntry ->
+            val brandId = backStackEntry.arguments?.getString("brandId") ?: ""
             val modelId = backStackEntry.arguments?.getString("modelId") ?: ""
 
-            LaunchedEffect(modelId) { viewModel.loadGenerations(modelId) }
+            LaunchedEffect(modelId) { viewModel.loadGenerations(brandId, modelId) }
             val generations by viewModel.generations.collectAsState()
 
             GenerationsList(
@@ -110,54 +116,68 @@ fun BrandsGrid(brands: List<Brand>, onBrandClick: (String) -> Unit) {
             )
         }
     ) { padding ->
-        LazyVerticalGrid(
-            columns = GridCells.Adaptive(minSize = 120.dp),
-            contentPadding = PaddingValues(16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-            horizontalArrangement = Arrangement.spacedBy(16.dp),
-            modifier = Modifier.padding(padding).fillMaxSize()
-        ) {
-            items(brands) { brand ->
-                ElevatedCard(
-                    modifier = Modifier.fillMaxWidth().aspectRatio(1f).clickable { onBrandClick(brand.id) },
-                    colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
-                ) {
-                    Column(
-                        modifier = Modifier.fillMaxSize().padding(12.dp),
-                        verticalArrangement = Arrangement.Center,
-                        horizontalAlignment = Alignment.CenterHorizontally
+        if (brands.isEmpty()) {
+            Box(modifier = Modifier.padding(padding).fillMaxSize(), contentAlignment = Alignment.Center) {
+                Text(stringResource(id = R.string.error_db_empty), color = MaterialTheme.colorScheme.error)
+            }
+        } else {
+            LazyVerticalGrid(
+                columns = GridCells.Adaptive(minSize = 120.dp),
+                contentPadding = PaddingValues(16.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
+                horizontalArrangement = Arrangement.spacedBy(16.dp),
+                modifier = Modifier.padding(padding).fillMaxSize()
+            ) {
+                items(brands) { brand ->
+                    ElevatedCard(
+                        modifier = Modifier.fillMaxWidth().aspectRatio(1f)
+                            .clickable { onBrandClick(brand.id) },
+                        colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
                     ) {
-                        val logoResId = context.resources.getIdentifier(brand.logoPath, "drawable", context.packageName)
-
-                        if (logoResId != 0) {
-                            Icon(
-                                painter = painterResource(id = logoResId),
-                                contentDescription = stringResource(id = R.string.cd_brand_logo, brand.name),
-                                modifier = Modifier.size(90.dp),
-                                tint = MaterialTheme.colorScheme.primary
+                        Column(
+                            modifier = Modifier.fillMaxSize().padding(12.dp),
+                            verticalArrangement = Arrangement.Center,
+                            horizontalAlignment = Alignment.CenterHorizontally
+                        ) {
+                            val logoResId = context.resources.getIdentifier(
+                                brand.logoPath,
+                                "drawable",
+                                context.packageName
                             )
-                        } else {
-                            Box(
-                                modifier = Modifier.size(64.dp),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Text(
-                                    text = brand.name.take(2).uppercase(),
-                                    style = MaterialTheme.typography.headlineLarge,
-                                    fontWeight = FontWeight.ExtraBold,
-                                    color = MaterialTheme.colorScheme.primary
+
+                            if (logoResId != 0) {
+                                Icon(
+                                    painter = painterResource(id = logoResId),
+                                    contentDescription = stringResource(
+                                        id = R.string.cd_brand_logo,
+                                        brand.name
+                                    ),
+                                    modifier = Modifier.size(90.dp),
+                                    tint = MaterialTheme.colorScheme.primary
                                 )
+                            } else {
+                                Box(
+                                    modifier = Modifier.size(64.dp),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Text(
+                                        text = brand.name.take(2).uppercase(),
+                                        style = MaterialTheme.typography.headlineLarge,
+                                        fontWeight = FontWeight.ExtraBold,
+                                        color = MaterialTheme.colorScheme.primary
+                                    )
+                                }
                             }
+
+                            Spacer(modifier = Modifier.height(12.dp))
+
+                            Text(
+                                text = brand.name,
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.primary
+                            )
                         }
-
-                        Spacer(modifier = Modifier.height(12.dp))
-
-                        Text(
-                            text = brand.name,
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.primary
-                        )
                     }
                 }
             }
@@ -256,6 +276,7 @@ fun TechSpecsView(viewModel: VehiclesViewModel, onBackClick: () -> Unit) {
     val trims by viewModel.trims.collectAsState()
     val platform by viewModel.currentPlatform.collectAsState()
     val engine by viewModel.currentEngine.collectAsState()
+    val generation by viewModel.currentGeneration.collectAsState()
 
     if (trims.isEmpty() || engine == null) {
         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -274,9 +295,8 @@ fun TechSpecsView(viewModel: VehiclesViewModel, onBackClick: () -> Unit) {
 
     val context = LocalContext.current
 
-    // Temp mocks (will be replaced with real data)
-    val brandName = "Volkswagen"
-    val modelName = "Gol"
+    val brandName = generation?.brand_id?.replaceFirstChar { it.uppercase() } ?: ""
+    val modelName = generation?.model ?: ""
 
     Scaffold(
         contentWindowInsets = WindowInsets(0.dp),
