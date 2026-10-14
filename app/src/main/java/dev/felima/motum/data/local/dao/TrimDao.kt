@@ -5,7 +5,6 @@ import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import dev.felima.motum.data.local.entities.TrimEntity
-import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface TrimDao {

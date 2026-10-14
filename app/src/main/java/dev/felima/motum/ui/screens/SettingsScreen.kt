@@ -177,7 +177,7 @@ fun SettingsScreen(
             ) {
                 ListItem(
                     headlineContent = { Text(stringResource(id = R.string.about_title, stringResource(id = R.string.app_name))) },
-                    supportingContent = { Text(stringResource(id = R.string.about_version, "0.2.0-alpha")) },
+                    supportingContent = { Text(stringResource(id = R.string.about_version, "0.3.0-alpha")) },
                     leadingContent = { Icon(Icons.Outlined.Info, contentDescription = "Info") },
                     colors = ListItemDefaults.colors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
                     modifier = Modifier.clickable { /* TODO: Open dialog with dev name */ }

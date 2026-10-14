@@ -161,8 +161,6 @@ fun MotumMainScreen(
     var showUpdateModal by remember { mutableStateOf(false) }
     var updateStatus by remember { mutableStateOf(UpdateStatus.IDLE) }
 
-    var hasAutoOpened by rememberSaveable { mutableStateOf(false) }
-
     val downloadProgress by viewModel?.downloadProgress?.collectAsState(initial = 0f) ?: remember { mutableFloatStateOf(0f) }
     val currentStageId by viewModel?.currentStage?.collectAsState(initial = R.string.updater_stage_connecting) ?: remember { mutableIntStateOf(R.string.updater_stage_connecting) }
     val updateInfo by viewModel?.updateInfo?.collectAsState() ?: remember { mutableStateOf(null) }
