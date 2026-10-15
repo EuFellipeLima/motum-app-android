@@ -298,6 +298,11 @@ fun TechSpecsView(viewModel: VehiclesViewModel, onBackClick: () -> Unit) {
 
     val brandName = generation?.brand_id?.replaceFirstChar { it.uppercase() } ?: ""
     val modelName = generation?.model ?: ""
+    val genName = generation?.display_name ?: ""
+
+    val fullVehicleName = listOf(brandName, modelName, genName, selectedTrim.trim_name)
+        .filter { it.isNotBlank() }
+        .joinToString(" ")
 
     Scaffold(
         contentWindowInsets = WindowInsets(0.dp),
@@ -349,7 +354,7 @@ fun TechSpecsView(viewModel: VehiclesViewModel, onBackClick: () -> Unit) {
 
                         Column(modifier = Modifier.fillMaxWidth()) {
                             Text(
-                                text = "$brandName $modelName ${selectedTrim.trim_name}",
+                                text = fullVehicleName,
                                 style = MaterialTheme.typography.headlineMedium,
                                 fontWeight = FontWeight.ExtraBold,
                                 color = MaterialTheme.colorScheme.onSurface
