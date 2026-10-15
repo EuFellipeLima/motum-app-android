@@ -106,6 +106,7 @@
     <string name="spec_torque_eth">Torque (Etanol)</string>
     <string name="spec_torque_gas">Torque (Gasolina)</string>
     <string name="spec_0_100">0–100 km/h</string>
+    <string name="spec_0_60">0–60 mph</string>
     <string name="spec_top_speed">Velocidade Máxima</string>
     <string name="spec_bore_stroke">Diâmetro x Curso</string>
     <string name="spec_compression">Taxa de Compressão</string>

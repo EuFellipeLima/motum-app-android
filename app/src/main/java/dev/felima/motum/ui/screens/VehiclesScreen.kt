@@ -2,7 +2,6 @@ package dev.felima.motum.ui.screens
 
 import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -34,8 +33,9 @@ import androidx.navigation.compose.rememberNavController
 import dev.felima.motum.R
 import dev.felima.motum.data.local.entities.GenerationEntity
 import dev.felima.motum.ui.viewmodels.VehiclesViewModel
+import dev.felima.motum.utils.UnitConverter
 import dev.felima.motum.utils.getStringFromJsonKey
-import java.util.Locale
+import dev.felima.motum.utils.getUnitPrefs
 
 data class Brand(val id: String, val name: String, val logoPath: String)
 data class CarModel(val id: String, val name: String, val genCount: Int)
@@ -294,6 +294,7 @@ fun TechSpecsView(viewModel: VehiclesViewModel, onBackClick: () -> Unit) {
     }
 
     val context = LocalContext.current
+    val units = remember { context.getUnitPrefs() }
 
     val brandName = generation?.brand_id?.replaceFirstChar { it.uppercase() } ?: ""
     val modelName = generation?.model ?: ""
@@ -432,15 +433,15 @@ fun TechSpecsView(viewModel: VehiclesViewModel, onBackClick: () -> Unit) {
                             val sep = if (vStr.isNotBlank() && tStr.isNotBlank()) " " else ""
 
                             SpecRow(label = stringResource(id = R.string.spec_layout), value = "$formattedLayout - $vStr$sep$tStr")
-                            SpecRow(label = stringResource(id = R.string.spec_displacement), value = "${eng.displacement_cc} cm³")
+                            SpecRow(label = stringResource(id = R.string.spec_displacement), value = UnitConverter.formatDisplacement(eng.displacement_cc, units.displacement))
 
                             val unitVolume = if (engCylinders > 0) eng.displacement_cc / engCylinders.toFloat() else 0f
                             if (unitVolume > 0f) {
-                                SpecRow(label = stringResource(id = R.string.spec_unit_volume), value = "${String.format(Locale.US, "%.1f", unitVolume)} cm³/cyl")
+                                SpecRow(label = stringResource(id = R.string.spec_unit_volume), value = UnitConverter.formatUnitVolume(unitVolume, units.displacement))
                             }
 
                             if (eng.bore_mm != null && eng.stroke_mm != null) {
-                                SpecRow(label = stringResource(id = R.string.spec_bore_stroke), value = "${eng.bore_mm} x ${eng.stroke_mm} mm")
+                                SpecRow(label = stringResource(id = R.string.spec_bore_stroke), value = UnitConverter.formatBoreStroke(eng.bore_mm, eng.stroke_mm, units.dimensions))
                             }
 
                             eng.compression_ratio?.let {
@@ -472,22 +473,22 @@ fun TechSpecsView(viewModel: VehiclesViewModel, onBackClick: () -> Unit) {
                             SpecCard(title = stringResource(id = R.string.card_engine_output)) {
                                 perf.power_kw_ethanol?.let { p ->
                                     val rpm = perf.power_rpm_ethanol?.let { " @ $it rpm" } ?: ""
-                                    SpecRow(label = stringResource(id = R.string.spec_power_eth), value = "$p kW$rpm")
+                                    SpecRow(label = stringResource(id = R.string.spec_power_eth), value = "${UnitConverter.formatPower(p, units.power)}$rpm")
                                 }
                                 perf.power_kw_gasoline?.let { p ->
                                     val rpm = perf.power_rpm_gasoline?.let { " @ $it rpm" } ?: ""
-                                    SpecRow(label = stringResource(id = R.string.spec_power_gas), value = "$p kW$rpm")
+                                    SpecRow(label = stringResource(id = R.string.spec_power_gas), value = "${UnitConverter.formatPower(p, units.power)}$rpm")
                                 }
 
                                 if (hasPower && hasTorque) Spacer(modifier = Modifier.height(8.dp))
 
                                 perf.torque_nm_ethanol?.let { t ->
                                     val rpm = perf.torque_rpm_ethanol?.let { " @ $it rpm" } ?: ""
-                                    SpecRow(label = stringResource(id = R.string.spec_torque_eth), value = "$t Nm$rpm")
+                                    SpecRow(label = stringResource(id = R.string.spec_torque_eth), value = "${UnitConverter.formatTorque(t, units.torque)}$rpm")
                                 }
                                 perf.torque_nm_gasoline?.let { t ->
                                     val rpm = perf.torque_rpm_gasoline?.let { " @ $it rpm" } ?: ""
-                                    SpecRow(label = stringResource(id = R.string.spec_torque_gas), value = "$t Nm$rpm")
+                                    SpecRow(label = stringResource(id = R.string.spec_torque_gas), value = "${UnitConverter.formatTorque(t, units.torque)}$rpm")
                                 }
                             }
                         }
@@ -498,11 +499,16 @@ fun TechSpecsView(viewModel: VehiclesViewModel, onBackClick: () -> Unit) {
                 if (hasPerfData) {
                     item {
                         SpecCard(title = stringResource(id = R.string.card_vehicle_performance)) {
-                            selectedTrim.performance.acceleration_0_100_s?.let {
-                                SpecRow(label = stringResource(id = R.string.spec_0_100), value = "$it s")
+                            selectedTrim.performance.acceleration_0_100_s?.let { accel ->
+                                val accelLabel = if (units.speed == "mph") {
+                                    stringResource(id = R.string.spec_0_60)
+                                } else {
+                                    stringResource(id = R.string.spec_0_100)
+                                }
+                                SpecRow(label = accelLabel, value = UnitConverter.formatAcceleration(accel, units.speed))
                             }
                             selectedTrim.performance.top_speed_kmh?.let {
-                                SpecRow(label = stringResource(id = R.string.spec_top_speed), value = "$it km/h")
+                                SpecRow(label = stringResource(id = R.string.spec_top_speed), value = UnitConverter.formatSpeed(it, units.speed))
                             }
                         }
                     }
@@ -527,20 +533,20 @@ fun TechSpecsView(viewModel: VehiclesViewModel, onBackClick: () -> Unit) {
                         val platformName = platform?.name ?: stringResource(id = R.string.state_loading)
                         SpecRow(label = stringResource(id = R.string.spec_platform), value = platformName)
 
-                        SpecRow(label = stringResource(id = R.string.spec_length_width), value = "${selectedTrim.dimensions.length_mm} / ${selectedTrim.dimensions.width_mm} mm")
-                        SpecRow(label = stringResource(id = R.string.spec_height), value = "${selectedTrim.dimensions.height_mm} mm")
+                        SpecRow(label = stringResource(id = R.string.spec_length_width), value = UnitConverter.formatLengthWidth(selectedTrim.dimensions.length_mm, selectedTrim.dimensions.width_mm, units.dimensions))
+                        SpecRow(label = stringResource(id = R.string.spec_height), value = UnitConverter.formatDimension(selectedTrim.dimensions.height_mm, units.dimensions))
 
                         if (selectedTrim.dimensions.wheelbase_mm > 0) {
-                            SpecRow(label = stringResource(id = R.string.spec_wheelbase), value = "${selectedTrim.dimensions.wheelbase_mm} mm")
+                            SpecRow(label = stringResource(id = R.string.spec_wheelbase), value = UnitConverter.formatDimension(selectedTrim.dimensions.wheelbase_mm, units.dimensions))
                         }
                         if (selectedTrim.dimensions.weight_kg > 0) {
-                            SpecRow(label = stringResource(id = R.string.spec_weight), value = "${selectedTrim.dimensions.weight_kg} kg")
+                            SpecRow(label = stringResource(id = R.string.spec_weight), value = UnitConverter.formatWeight(selectedTrim.dimensions.weight_kg, units.weight))
                         }
                         if (selectedTrim.dimensions.boot_capacity_l > 0) {
-                            SpecRow(label = stringResource(id = R.string.spec_boot_capacity), value = "${selectedTrim.dimensions.boot_capacity_l} L")
+                            SpecRow(label = stringResource(id = R.string.spec_boot_capacity), value = UnitConverter.formatVolume(selectedTrim.dimensions.boot_capacity_l, units.volume))
                         }
                         if (selectedTrim.dimensions.fuel_tank_l > 0) {
-                            SpecRow(label = stringResource(id = R.string.spec_fuel_tank), value = "${selectedTrim.dimensions.fuel_tank_l} L")
+                            SpecRow(label = stringResource(id = R.string.spec_fuel_tank), value = UnitConverter.formatVolume(selectedTrim.dimensions.fuel_tank_l, units.volume))
                         }
                     }
                 }
@@ -578,28 +584,27 @@ fun TechSpecsView(viewModel: VehiclesViewModel, onBackClick: () -> Unit) {
                     item {
                         SpecCard(title = stringResource(id = R.string.card_autonomy_economy)) {
                             if (hasUrbanFlex) {
-                                val e = perf.consumption_urban_ethanol_kml?.toString() ?: "-"
-                                val g = perf.consumption_urban_gasoline_kml?.toString() ?: "-"
-                                SpecRow(label = stringResource(id = R.string.spec_urban_flex), value = "$e / $g km/l")
+                                SpecRow(
+                                    label = stringResource(id = R.string.spec_urban_flex),
+                                    value = UnitConverter.formatEconomyPair(perf.consumption_urban_ethanol_kml, perf.consumption_urban_gasoline_kml, units.economy)
+                                )
                             }
                             if (hasRoadFlex) {
-                                val e = perf.consumption_road_ethanol_kml?.toString() ?: "-"
-                                val g = perf.consumption_road_gasoline_kml?.toString() ?: "-"
-                                SpecRow(label = stringResource(id = R.string.spec_road_flex), value = "$e / $g km/l")
+                                SpecRow(
+                                    label = stringResource(id = R.string.spec_road_flex),
+                                    value = UnitConverter.formatEconomyPair(perf.consumption_road_ethanol_kml, perf.consumption_road_gasoline_kml, units.economy)
+                                )
                             }
 
                             if ((hasUrbanFlex || hasRoadFlex) && hasAutoFlex) Spacer(modifier = Modifier.height(8.dp))
 
                             if (hasAutoFlex) {
-                                val ue = auto.urban_ethanol_km?.toString() ?: "-"
-                                val ug = auto.urban_gasoline_km?.toString() ?: "-"
-                                val re = auto.road_ethanol_km?.toString() ?: "-"
-                                val rg = auto.road_gasoline_km?.toString() ?: "-"
-
                                 val urbanLabel = stringResource(id = R.string.label_urban)
                                 val roadLabel = stringResource(id = R.string.label_road)
+                                val urbanRange = UnitConverter.formatDistancePair(auto.urban_ethanol_km, auto.urban_gasoline_km, units.distance)
+                                val roadRange = UnitConverter.formatDistancePair(auto.road_ethanol_km, auto.road_gasoline_km, units.distance)
 
-                                SpecRow(label = stringResource(id = R.string.spec_total_range_flex), value = "$ue / $ug km $urbanLabel\n$re / $rg km $roadLabel")
+                                SpecRow(label = stringResource(id = R.string.spec_total_range_flex), value = "$urbanRange $urbanLabel\n$roadRange $roadLabel")
                             }
                         }
                     }

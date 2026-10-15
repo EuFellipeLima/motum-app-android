@@ -105,6 +105,7 @@
     <string name="spec_torque_eth">Torque (Eth)</string>
     <string name="spec_torque_gas">Torque (Gas)</string>
     <string name="spec_0_100">0–100 km/h</string>
+    <string name="spec_0_60">0–60 mph</string>
     <string name="spec_top_speed">Top Speed</string>
     <string name="spec_bore_stroke">Bore x Stroke</string>
     <string name="spec_compression">Compression Ratio</string>
