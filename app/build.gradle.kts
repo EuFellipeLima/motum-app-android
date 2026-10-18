@@ -39,6 +39,14 @@ android {
     buildFeatures {
         compose = true
     }
+
+    sourceSets {
+        getByName("main") {
+            if (file("src/proprietary/android/res").exists()) {
+                res.directories.add("src/proprietary/android/res")
+            }
+        }
+    }
 }
 
 dependencies {

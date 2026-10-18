@@ -1,0 +1,3 @@
+[submodule "app/src/proprietary"]
+	path = app/src/proprietary
+	url = https://github.com/EuFellipeLima/motum-proprietary-assets.git
