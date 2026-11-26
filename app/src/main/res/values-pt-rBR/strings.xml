@@ -92,6 +92,7 @@
     <string name="card_chassis">Chassi e Direção</string>
     <string name="card_autonomy_economy">Consumo e Autonomia</string>
     <string name="card_sources">Fontes</string>
+    <string name="card_lineage">Linhagem</string>
 
     <string name="spec_engine_family">Família do Motor</string>
     <string name="spec_layout">Disposição</string>
@@ -176,6 +177,10 @@
     <string name="val_brake_vent_disc">Disco Ventilado</string>
     <string name="val_brake_solid_disc">Disco Sólido</string>
     <string name="val_brake_drum">Tambor</string>
+
+    <string name="lineage_predecessor">Antecessor</string>
+    <string name="lineage_successor">Sucessor</string>
+    <string name="lineage_coming_soon">Em breve</string>
 
     <!-- Fallback Messages -->
     <string name="error_db_empty">O banco de dados está vazio. Por favor, atualize o aplicativo.</string>

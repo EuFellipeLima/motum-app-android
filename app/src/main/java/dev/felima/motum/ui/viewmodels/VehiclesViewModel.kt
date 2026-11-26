@@ -36,6 +36,12 @@ class VehiclesViewModel(private val repository: MotumRepository) : ViewModel() {
     private val _currentEngine = MutableStateFlow<EngineEntity?>(null)
     val currentEngine: StateFlow<EngineEntity?> = _currentEngine.asStateFlow()
 
+    private val _predecessorGeneration = MutableStateFlow<GenerationEntity?>(null)
+    val predecessorGeneration: StateFlow<GenerationEntity?> = _predecessorGeneration.asStateFlow()
+
+    private val _successorGeneration = MutableStateFlow<GenerationEntity?>(null)
+    val successorGeneration: StateFlow<GenerationEntity?> = _successorGeneration.asStateFlow()
+
     init {
         observeBrands()
     }
@@ -77,9 +83,21 @@ class VehiclesViewModel(private val repository: MotumRepository) : ViewModel() {
             val genTrims = repository.getTrimsByBaseId(genId)
             _trims.value = genTrims
 
-            repository.getGenerationById(genId)?.let { generation ->
-                _currentGeneration.value = generation
+            val generation = repository.getGenerationById(genId)
+            _currentGeneration.value = generation
+
+            if (generation != null) {
                 _currentPlatform.value = repository.getPlatformById(generation.platform_id)
+                _predecessorGeneration.value = generation.lineage.predecessor_id?.let { predId ->
+                    repository.getGenerationById(predId)
+                }
+                _successorGeneration.value = generation.lineage.successor_id?.let { succId ->
+                    repository.getGenerationById(succId)
+                }
+            } else {
+                _currentPlatform.value = null
+                _predecessorGeneration.value = null
+                _successorGeneration.value = null
             }
 
             if (genTrims.isNotEmpty()) {

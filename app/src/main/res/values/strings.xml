@@ -91,6 +91,7 @@
     <string name="card_chassis">Chassis</string>
     <string name="card_autonomy_economy">Autonomy &amp; Economy</string>
     <string name="card_sources">Sources</string>
+    <string name="card_lineage">Lineage</string>
 
     <string name="spec_engine_family">Engine Family</string>
     <string name="spec_layout">Layout</string>
@@ -175,6 +176,10 @@
     <string name="val_brake_vent_disc">Vented Disc</string>
     <string name="val_brake_solid_disc">Solid Disc</string>
     <string name="val_brake_drum">Drum</string>
+
+    <string name="lineage_predecessor">Predecessor</string>
+    <string name="lineage_successor">Successor</string>
+    <string name="lineage_coming_soon">Coming soon</string>
 
     <!-- Fallback Messages -->
     <string name="error_db_empty">Database is empty. Please update the app.</string>

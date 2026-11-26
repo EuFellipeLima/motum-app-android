@@ -1,9 +1,11 @@
 package dev.felima.motum.ui.screens
 
+import android.annotation.SuppressLint
 import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -14,6 +16,7 @@ import androidx.compose.foundation.lazy.staggeredgrid.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.DirectionsCar
 import androidx.compose.material3.*
@@ -22,16 +25,20 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.layout.ContentScale
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import dev.felima.motum.R
 import dev.felima.motum.data.local.entities.GenerationEntity
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
 import dev.felima.motum.ui.viewmodels.VehiclesViewModel
 import dev.felima.motum.utils.UnitConverter
 import dev.felima.motum.utils.getStringFromJsonKey
@@ -96,7 +103,10 @@ fun VehiclesScreen(
 
             TechSpecsView(
                 viewModel = viewModel,
-                onBackClick = { navController.popBackStack() }
+                onBackClick = { navController.popBackStack() },
+                onGenerationClick = { targetGenId ->
+                    navController.navigate("specs/$targetGenId")
+                }
             )
         }
     }
@@ -272,11 +282,13 @@ fun GenerationsList(generations: List<GenerationEntity>, onBackClick: () -> Unit
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun TechSpecsView(viewModel: VehiclesViewModel, onBackClick: () -> Unit) {
+fun TechSpecsView(viewModel: VehiclesViewModel, onBackClick: () -> Unit, onGenerationClick: (String) -> Unit) {
     val trims by viewModel.trims.collectAsState()
     val platform by viewModel.currentPlatform.collectAsState()
     val engine by viewModel.currentEngine.collectAsState()
     val generation by viewModel.currentGeneration.collectAsState()
+    val predecessorGen by viewModel.predecessorGeneration.collectAsState()
+    val successorGen by viewModel.successorGeneration.collectAsState()
 
     if (trims.isEmpty() || engine == null) {
         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -285,13 +297,9 @@ fun TechSpecsView(viewModel: VehiclesViewModel, onBackClick: () -> Unit) {
         return
     }
 
-    var selectedTrim by remember { mutableStateOf(trims.first()) }
+    var selectedTrim by remember(trims) { mutableStateOf(trims.first()) }
     var expandedTrimDropdown by remember { mutableStateOf(false) }
     var expandedEngineDropdown by remember { mutableStateOf(false) }
-
-    LaunchedEffect(trims) {
-        if (trims.isNotEmpty()) selectedTrim = trims.first()
-    }
 
     val context = LocalContext.current
     val units = remember { context.getUnitPrefs() }
@@ -615,6 +623,46 @@ fun TechSpecsView(viewModel: VehiclesViewModel, onBackClick: () -> Unit) {
                     }
                 }
 
+                val predecessorId = generation?.lineage?.predecessor_id
+                val successorId = generation?.lineage?.successor_id
+                if (predecessorId != null || successorId != null) {
+                    item {
+                        SpecCard(title = stringResource(id = R.string.card_lineage)) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(IntrinsicSize.Max),
+                                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                            ) {
+                                if (predecessorId != null) {
+                                    LineageVehicleCard(
+                                        roleLabel = stringResource(id = R.string.lineage_predecessor),
+                                        rawId = predecessorId,
+                                        entity = predecessorGen?.takeIf { it.id == predecessorId },
+                                        isPredecessor = true,
+                                        onClick = { onGenerationClick(predecessorId) },
+                                        modifier = Modifier
+                                            .weight(1f)
+                                            .fillMaxHeight()
+                                    )
+                                }
+                                if (successorId != null) {
+                                    LineageVehicleCard(
+                                        roleLabel = stringResource(id = R.string.lineage_successor),
+                                        rawId = successorId,
+                                        entity = successorGen?.takeIf { it.id == successorId },
+                                        isPredecessor = false,
+                                        onClick = { onGenerationClick(successorId) },
+                                        modifier = Modifier
+                                            .weight(1f)
+                                            .fillMaxHeight()
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+
                 item {
                     SpecCard(title = stringResource(id = R.string.card_sources)) {
                         val uriHandler = LocalUriHandler.current
@@ -676,5 +724,145 @@ fun SpecRow(label: String, value: String) {
     ) {
         Text(text = label, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Text(text = value, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f, fill = false), textAlign = androidx.compose.ui.text.style.TextAlign.End)
+    }
+}
+
+@SuppressLint("DiscouragedApi")
+@Composable
+fun LineageVehicleCard(
+    roleLabel: String,
+    rawId: String,
+    entity: GenerationEntity?,
+    isPredecessor: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val context = LocalContext.current
+    val resources = LocalResources.current
+    val isAvailable = entity != null
+
+    val fallbackTitle = remember(rawId) {
+        rawId.split("_")
+            .drop(1)
+            .joinToString(" ") { part ->
+                if (part.length <= 3 && part.any { it.isDigit() }) part.uppercase()
+                else part.replaceFirstChar { it.uppercase() }
+            }
+            .ifBlank { rawId }
+    }
+
+    val title = if (entity != null) "${entity.model} ${entity.display_name}" else fallbackTitle
+    val subtitle = if (entity != null) {
+        val endYear = entity.end_year?.toString() ?: stringResource(id = R.string.label_present)
+        "${entity.start_year} - $endYear"
+    } else {
+        stringResource(id = R.string.lineage_coming_soon)
+    }
+
+    val thumbResId = remember(rawId) {
+        resources.getIdentifier(
+            "img_${rawId.lowercase()}",
+            "drawable",
+            context.packageName
+        )
+    }
+
+    val roleColor = if (isAvailable) {
+        MaterialTheme.colorScheme.primary
+    } else {
+        MaterialTheme.colorScheme.onSurfaceVariant
+    }
+
+    OutlinedCard(
+        onClick = onClick,
+        enabled = isAvailable,
+        modifier = modifier.semantics(mergeDescendants = true) {},
+        shape = RoundedCornerShape(12.dp),
+        colors = CardDefaults.outlinedCardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+            disabledContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.5f)
+        )
+    ) {
+        Column(modifier = Modifier.padding(12.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = if (isPredecessor) {
+                    Arrangement.spacedBy(4.dp, Alignment.Start)
+                } else {
+                    Arrangement.spacedBy(4.dp, Alignment.End)
+                }
+            ) {
+                if (isPredecessor) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                        contentDescription = null,
+                        modifier = Modifier.size(14.dp),
+                        tint = roleColor
+                    )
+                }
+                Text(
+                    text = roleLabel,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = roleColor,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                if (!isPredecessor) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.ArrowForward,
+                        contentDescription = null,
+                        modifier = Modifier.size(14.dp),
+                        tint = roleColor
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(84.dp)
+                    .clip(RoundedCornerShape(8.dp))
+                    .background(MaterialTheme.colorScheme.surfaceVariant),
+                contentAlignment = Alignment.Center
+            ) {
+                if (thumbResId != 0) {
+                    Image(
+                        painter = painterResource(id = thumbResId),
+                        contentDescription = null,
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.fillMaxSize()
+                    )
+                } else {
+                    Icon(
+                        imageVector = Icons.Default.DirectionsCar,
+                        contentDescription = null,
+                        modifier = Modifier.size(36.dp),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onSurface.copy(alpha = if (isAvailable) 1f else 0.6f),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            Text(
+                text = subtitle,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
     }
 }
