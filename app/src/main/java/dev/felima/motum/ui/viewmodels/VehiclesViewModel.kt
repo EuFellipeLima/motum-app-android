@@ -33,6 +33,9 @@ class VehiclesViewModel(private val repository: MotumRepository) : ViewModel() {
     private val _currentPlatform = MutableStateFlow<PlatformEntity?>(null)
     val currentPlatform: StateFlow<PlatformEntity?> = _currentPlatform.asStateFlow()
 
+    private val _parentPlatform = MutableStateFlow<PlatformEntity?>(null)
+    val parentPlatform: StateFlow<PlatformEntity?> = _parentPlatform.asStateFlow()
+
     private val _currentEngine = MutableStateFlow<EngineEntity?>(null)
     val currentEngine: StateFlow<EngineEntity?> = _currentEngine.asStateFlow()
 
@@ -41,6 +44,9 @@ class VehiclesViewModel(private val repository: MotumRepository) : ViewModel() {
 
     private val _successorGeneration = MutableStateFlow<GenerationEntity?>(null)
     val successorGeneration: StateFlow<GenerationEntity?> = _successorGeneration.asStateFlow()
+
+    private val _basedOnGeneration = MutableStateFlow<GenerationEntity?>(null)
+    val basedOnGeneration: StateFlow<GenerationEntity?> = _basedOnGeneration.asStateFlow()
 
     init {
         observeBrands()
@@ -87,28 +93,39 @@ class VehiclesViewModel(private val repository: MotumRepository) : ViewModel() {
             _currentGeneration.value = generation
 
             if (generation != null) {
-                _currentPlatform.value = repository.getPlatformById(generation.platform_id)
+                val platform = repository.getPlatformById(generation.platform_id)
+                _currentPlatform.value = platform
+                _parentPlatform.value = platform?.parent_platform_id?.let { parentId ->
+                    repository.getPlatformById(parentId)
+                }
                 _predecessorGeneration.value = generation.lineage.predecessor_id?.let { predId ->
                     repository.getGenerationById(predId)
                 }
                 _successorGeneration.value = generation.lineage.successor_id?.let { succId ->
                     repository.getGenerationById(succId)
                 }
+                _basedOnGeneration.value = generation.lineage.based_on_id?.let { baseId ->
+                    repository.getGenerationById(baseId)
+                }
             } else {
                 _currentPlatform.value = null
+                _parentPlatform.value = null
                 _predecessorGeneration.value = null
                 _successorGeneration.value = null
+                _basedOnGeneration.value = null
             }
 
             if (genTrims.isNotEmpty()) {
                 loadEngineForTrim(genTrims.first().engine_id)
+            } else {
+                _currentEngine.value = null
             }
         }
     }
 
-    fun loadEngineForTrim(engineId: String) {
+    fun loadEngineForTrim(engineId: String?) {
         viewModelScope.launch {
-            _currentEngine.value = repository.getEngineById(engineId)
+            _currentEngine.value = engineId?.let { repository.getEngineById(it) }
         }
     }
 }

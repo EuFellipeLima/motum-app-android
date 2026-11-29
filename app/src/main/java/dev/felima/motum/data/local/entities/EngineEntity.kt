@@ -1,14 +1,15 @@
 package dev.felima.motum.data.local.entities
 
-import androidx.room.Embedded
 import androidx.room.Entity
 import androidx.room.PrimaryKey
+import com.squareup.moshi.JsonClass
 
 @Entity(tableName = "engines")
 data class EngineEntity(
     @PrimaryKey
     val id: String,
     val family_id: String,
+    val engine_code: String?,
     val layout_geometry: String,
     val cylinders: Int?,
     val rotors: Int?,
@@ -18,26 +19,24 @@ data class EngineEntity(
     val valves_per_cylinder: Int?,
     val valvetrain: String?,
     val camshaft_drive: String?,
+    val tappets: String?,
     val compression_ratio: Double?,
+    val block_material: String?,
+    val head_material: String?,
     val fuel_system: String?,
     val aspiration: String?,
-    val tappets: String?,
-
-    @Embedded(prefix = "tune_")
-    val performance: TuneRoom
+    val output: List<EngineOutputRoom>,
+    val sources: Map<String, String>?
 )
 
-data class TuneRoom(
-    val power_kw_ethanol: Double?,
-    val power_rpm_ethanol: Int?,
-    val torque_nm_ethanol: Double?,
-    val torque_rpm_ethanol: Int?,
-    val power_kw_gasoline: Double?,
-    val power_rpm_gasoline: Int?,
-    val torque_nm_gasoline: Double?,
-    val torque_rpm_gasoline: Int?,
-    val power_kw_diesel: Double?,
-    val power_rpm_diesel: Int?,
-    val torque_nm_diesel: Double?,
-    val torque_rpm_diesel: Int?
+@JsonClass(generateAdapter = true)
+data class EngineOutputRoom(
+    val fuel: String,
+    val fuel_spec: String? = null,
+    val power_kw: Double? = null,
+    val power_rpm_start: Int? = null,
+    val power_rpm_end: Int? = null,
+    val torque_nm: Double? = null,
+    val torque_rpm_start: Int? = null,
+    val torque_rpm_end: Int? = null
 )

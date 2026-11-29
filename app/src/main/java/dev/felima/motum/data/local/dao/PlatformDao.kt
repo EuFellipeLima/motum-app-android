@@ -11,6 +11,12 @@ interface PlatformDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertPlatforms(platforms: List<PlatformEntity>)
 
+    @Query("DELETE FROM platforms")
+    suspend fun clearAll()
+
     @Query("SELECT * FROM platforms WHERE id = :platformId")
     suspend fun getPlatformById(platformId: String): PlatformEntity?
+
+    @Query("SELECT * FROM platforms WHERE parent_platform_id = :parentId ORDER BY name ASC")
+    suspend fun getSubPlatforms(parentId: String): List<PlatformEntity>
 }

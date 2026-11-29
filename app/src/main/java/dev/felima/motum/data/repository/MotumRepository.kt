@@ -2,6 +2,7 @@ package dev.felima.motum.data.repository
 
 import android.content.Context
 import android.util.Log
+import androidx.room.withTransaction
 import com.squareup.moshi.Moshi
 import dev.felima.motum.R
 import dev.felima.motum.data.local.MotumDatabase
@@ -26,30 +27,63 @@ import java.io.FileInputStream
 import java.io.FileOutputStream
 import java.util.zip.ZipInputStream
 
+sealed interface UpdateCheckResult {
+    data object UpToDate : UpdateCheckResult
+    data class UpdateAvailable(val version: VersionDto) : UpdateCheckResult
+    data class IncompatibleAppRequired(val version: VersionDto) : UpdateCheckResult
+}
+
 class MotumRepository(
     private val api: MotumApiService,
     private val database: MotumDatabase,
     private val context: Context
 ) {
+    companion object {
+        const val SUPPORTED_SCHEMA_VERSION = 2
+        private const val PREFS_NAME = "motum_prefs"
+        private const val KEY_DB_VERSION = "db_version"
+        private const val KEY_DB_SCHEMA_VERSION = "db_schema_version"
+    }
+
     private val moshi = Moshi.Builder().build()
 
-    suspend fun checkAvailability(): VersionDto? {
+    suspend fun checkAvailability(): UpdateCheckResult {
         return withContext(Dispatchers.IO) {
             try {
                 Log.d("MotumRepo", "Checking for updates silently...")
                 val latestVersion = api.getLatestVersion()
                 val currentVersion = getCurrentLocalVersion()
 
-                if (latestVersion.versionCode > currentVersion) {
-                    Log.d("MotumRepo", "Update found: ${latestVersion.versionCode}")
-                    latestVersion
-                } else {
-                    Log.d("MotumRepo", "Database is up to date.")
-                    null
+                when {
+                    latestVersion.schemaVersion > SUPPORTED_SCHEMA_VERSION -> {
+                        Log.w(
+                            "MotumRepo",
+                            "Incompatible newer schema: remote=${latestVersion.schemaVersion}, supported=$SUPPORTED_SCHEMA_VERSION"
+                        )
+                        UpdateCheckResult.IncompatibleAppRequired(latestVersion)
+                    }
+
+                    latestVersion.schemaVersion < SUPPORTED_SCHEMA_VERSION -> {
+                        Log.w(
+                            "MotumRepo",
+                            "Ignoring older schema: remote=${latestVersion.schemaVersion}, supported=$SUPPORTED_SCHEMA_VERSION"
+                        )
+                        UpdateCheckResult.UpToDate
+                    }
+
+                    latestVersion.versionCode > currentVersion -> {
+                        Log.d("MotumRepo", "Update found: ${latestVersion.versionCode}")
+                        UpdateCheckResult.UpdateAvailable(latestVersion)
+                    }
+
+                    else -> {
+                        Log.d("MotumRepo", "Database is up to date.")
+                        UpdateCheckResult.UpToDate
+                    }
                 }
             } catch (e: Exception) {
                 Log.e("MotumRepo", "Error checking for updates: ${e.message}", e)
-                null
+                UpdateCheckResult.UpToDate
             }
         }
     }
@@ -60,16 +94,20 @@ class MotumRepository(
         onStageChange: (Int) -> Unit,
         onError: (String) -> Unit
     ) {
+        if (version.schemaVersion != SUPPORTED_SCHEMA_VERSION) {
+            onError("Incompatible schema version: ${version.schemaVersion}")
+            return
+        }
+
         val zipFile = File(context.cacheDir, "motum_db_temp.zip")
 
         withContext(Dispatchers.IO) {
             try {
                 Log.d("MotumRepo", "Starting update process...")
                 onStageChange(R.string.updater_stage_connecting)
-                delay(800)
+                delay(500)
 
                 val responseBody = api.downloadDatabaseZip(version.downloadUrl)
-
                 val totalBytes = responseBody.contentLength()
                 var downloadedBytes = 0L
 
@@ -90,7 +128,7 @@ class MotumRepository(
                     }
                 }
 
-                delay(600)
+                delay(300)
 
                 onStageChange(R.string.updater_stage_extracting)
                 onProgress(0.65f)
@@ -109,31 +147,29 @@ class MotumRepository(
                 ZipInputStream(FileInputStream(zipFile)).use { zis ->
                     var zipEntry = zis.nextEntry
                     while (zipEntry != null) {
-                        if (!zipEntry.isDirectory && zipEntry.name.endsWith(".json")) {
-                            val bytes = zis.readBytes()
-                            val jsonString = String(bytes, Charsets.UTF_8)
+                        val path = zipEntry.name.replace("\\", "/")
+                        if (!zipEntry.isDirectory && path.endsWith(".json") && !path.isInDir("templates")) {
+                            val jsonString = String(zis.readBytes(), Charsets.UTF_8)
                             try {
-                                if (jsonString.contains("\"trim_name\"")) {
-                                    trimAdapter.fromJson(jsonString)
-                                        ?.let { trims.add(it.toEntity()) }
-                                } else if (jsonString.contains("\"production_years\"")) {
-                                    generationAdapter.fromJson(jsonString)
-                                        ?.let { generations.add(it.toEntity()) }
-                                } else if (jsonString.contains("\"family_id\"") && jsonString.contains(
-                                        "\"tunes\""
-                                    )
-                                ) {
-                                    engineAdapter.fromJson(jsonString)
-                                        ?.let { engines.add(it.toEntity()) }
-                                } else if (jsonString.contains("\"introduced_year\"") && !jsonString.contains(
-                                        "\"platform_families\""
-                                    )
-                                ) {
-                                    platformAdapter.fromJson(jsonString)
-                                        ?.let { platforms.add(it.toEntity()) }
+                                when {
+                                    path.isInDir("vehicles") && path.contains("/trims/") -> {
+                                        trimAdapter.fromJson(jsonString)?.let { trims.add(it.toEntity()) }
+                                    }
+
+                                    path.isInDir("vehicles") -> {
+                                        generationAdapter.fromJson(jsonString)?.let { generations.add(it.toEntity()) }
+                                    }
+
+                                    path.isInDir("engines") && jsonString.contains("\"family_id\"") -> {
+                                        engineAdapter.fromJson(jsonString)?.let { engines.add(it.toEntity()) }
+                                    }
+
+                                    path.isInDir("platforms") -> {
+                                        platformAdapter.fromJson(jsonString)?.let { platforms.add(it.toEntity()) }
+                                    }
                                 }
                             } catch (e: Exception) {
-                                Log.e("MotumRepo", "Error processing file: ${zipEntry.name}", e)
+                                Log.e("MotumRepo", "Error processing file: $path", e)
                             }
                         }
                         zis.closeEntry()
@@ -141,23 +177,33 @@ class MotumRepository(
                     }
                 }
 
-                delay(800)
+                if (generations.isEmpty() && trims.isEmpty() && engines.isEmpty() && platforms.isEmpty()) {
+                    throw IllegalStateException("Downloaded archive contained no valid Schema v2 records.")
+                }
+
+                delay(300)
                 onStageChange(R.string.updater_stage_saving)
                 onProgress(0.85f)
-                Log.d("MotumRepo", "Saving to Room...")
+                Log.d("MotumRepo", "Saving to Room (transactional replace)...")
 
-                database.platformDao().insertPlatforms(platforms)
-                database.generationDao().insertGenerations(generations)
-                database.engineDao().insertEngines(engines)
-                database.trimDao().insertTrims(trims)
+                database.withTransaction {
+                    database.trimDao().clearAll()
+                    database.generationDao().clearAll()
+                    database.engineDao().clearAll()
+                    database.platformDao().clearAll()
 
-                saveLocalVersion(version.versionCode)
+                    database.platformDao().insertPlatforms(platforms)
+                    database.generationDao().insertGenerations(generations)
+                    database.engineDao().insertEngines(engines)
+                    database.trimDao().insertTrims(trims)
+                }
 
-                delay(600)
+                saveLocalVersion(version.versionCode, version.schemaVersion)
+
+                delay(300)
                 onStageChange(R.string.updater_stage_finishing)
                 onProgress(1.0f)
                 Log.d("MotumRepo", "Update fully complete.")
-
             } catch (e: Exception) {
                 Log.e("MotumRepo", "Error syncing database: ${e.message}", e)
                 onError(e.message ?: "Unknown network error")
@@ -170,14 +216,25 @@ class MotumRepository(
         }
     }
 
-    private fun getCurrentLocalVersion(): Long {
-        val prefs = context.getSharedPreferences("motum_prefs", Context.MODE_PRIVATE)
-        return prefs.getLong("db_version", 0L)
+    private fun String.isInDir(dirName: String): Boolean {
+        return startsWith("$dirName/") || contains("/$dirName/")
     }
 
-    private fun saveLocalVersion(version: Long) {
-        val prefs = context.getSharedPreferences("motum_prefs", Context.MODE_PRIVATE)
-        prefs.edit().putLong("db_version", version).apply()
+    private fun getCurrentLocalVersion(): Long {
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val savedSchema = prefs.getInt(KEY_DB_SCHEMA_VERSION, 1)
+        if (savedSchema != SUPPORTED_SCHEMA_VERSION) {
+            return 0L
+        }
+        return prefs.getLong(KEY_DB_VERSION, 0L)
+    }
+
+    private fun saveLocalVersion(version: Long, schemaVersion: Int) {
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        prefs.edit()
+            .putLong(KEY_DB_VERSION, version)
+            .putInt(KEY_DB_SCHEMA_VERSION, schemaVersion)
+            .apply()
     }
 
     suspend fun getGenerationById(id: String): GenerationEntity? {
@@ -190,6 +247,10 @@ class MotumRepository(
 
     suspend fun getPlatformById(id: String): PlatformEntity? {
         return database.platformDao().getPlatformById(id)
+    }
+
+    suspend fun getSubPlatforms(parentId: String): List<PlatformEntity> {
+        return database.platformDao().getSubPlatforms(parentId)
     }
 
     suspend fun getEngineById(id: String): EngineEntity? {

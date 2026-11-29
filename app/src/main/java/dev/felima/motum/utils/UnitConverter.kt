@@ -65,6 +65,12 @@ object UnitConverter {
         else -> String.format(Locale.US, "%.1f Nm", nm)
     }
 
+    fun formatRpmRange(start: Int?, end: Int?): String = when {
+        start != null && end != null -> " @ $start–$end rpm"
+        start != null -> " @ $start rpm"
+        else -> ""
+    }
+
     fun formatSpeed(kmh: Int, unit: String): String = when (unit) {
         "mph" -> "${(kmh * 0.621371).roundToInt()} mph"
         else -> "$kmh km/h"
@@ -102,6 +108,11 @@ object UnitConverter {
         else -> "$mm mm"
     }
 
+    fun formatTurningCircle(meters: Double, dimUnit: String): String = when (dimUnit) {
+        "in", "ft" -> String.format(Locale.US, "%.1f ft", meters * 3.28084)
+        else -> String.format(Locale.US, "%.1f m", meters)
+    }
+
     fun formatDisplacement(cc: Int, unit: String): String = when (unit) {
         "L" -> String.format(Locale.US, "%.1f L", cc / 1000.0)
         "cu-in" -> String.format(Locale.US, "%.1f cu-in", cc * 0.0610237)
@@ -113,7 +124,7 @@ object UnitConverter {
         "m" -> String.format(Locale.US, "%.3f x %.3f m", boreMm / 1000.0, strokeMm / 1000.0)
         "in" -> String.format(Locale.US, "%.2f x %.2f in", boreMm / 25.4, strokeMm / 25.4)
         "ft" -> String.format(Locale.US, "%.3f x %.3f ft", boreMm / 304.8, strokeMm / 304.8)
-        else -> String.format(Locale.US,"%.1f x %.1f mm", boreMm, strokeMm)
+        else -> String.format(Locale.US, "%.1f x %.1f mm", boreMm, strokeMm)
     }
 
     fun formatLengthWidth(lengthMm: Int, widthMm: Int, unit: String): String = when (unit) {
@@ -122,6 +133,20 @@ object UnitConverter {
         "in" -> String.format(Locale.US, "%.1f / %.1f in", lengthMm / 25.4, widthMm / 25.4)
         "ft" -> String.format(Locale.US, "%.2f / %.2f ft", lengthMm / 304.8, widthMm / 304.8)
         else -> "$lengthMm / $widthMm mm"
+    }
+
+    fun formatEconomy(value: Double, unit: String, fuel: String): String {
+        if (value <= 0.0) return "-"
+        if (fuel == "cng") return String.format(Locale.US, "%.1f km/m³", value)
+        if (fuel == "hydrogen") return String.format(Locale.US, "%.1f km/kg", value)
+
+        val converted = when (unit) {
+            "L/100km" -> 100.0 / value
+            "mpg (US)" -> value * 2.35215
+            "mpg (UK)" -> value * 2.82481
+            else -> value
+        }
+        return String.format(Locale.US, "%.1f %s", converted, unit)
     }
 
     fun formatEconomyPair(ethKml: Double?, gasKml: Double?, unit: String): String {

@@ -1,6 +1,5 @@
 package dev.felima.motum.data.local
 
-
 import android.content.Context
 import androidx.room.Database
 import androidx.room.Room
@@ -12,7 +11,6 @@ import dev.felima.motum.data.local.dao.PlatformDao
 import dev.felima.motum.data.local.dao.TrimDao
 import dev.felima.motum.data.local.entities.EngineEntity
 import dev.felima.motum.data.local.entities.GenerationEntity
-import dev.felima.motum.data.local.entities.MapStringStringConverter
 import dev.felima.motum.data.local.entities.PlatformEntity
 import dev.felima.motum.data.local.entities.TrimEntity
 
@@ -23,11 +21,10 @@ import dev.felima.motum.data.local.entities.TrimEntity
         PlatformEntity::class,
         TrimEntity::class
     ],
-    version = 2,
+    version = 3,
     exportSchema = false
 )
-
-@TypeConverters(MapStringStringConverter::class)
+@TypeConverters(MotumTypeConverters::class)
 abstract class MotumDatabase : RoomDatabase() {
     abstract fun trimDao(): TrimDao
     abstract fun generationDao(): GenerationDao
@@ -45,8 +42,8 @@ abstract class MotumDatabase : RoomDatabase() {
                     MotumDatabase::class.java,
                     "motum_database"
                 )
-                .fallbackToDestructiveMigration() // Temporary solution for alpha phase
-                .build()
+                    .fallbackToDestructiveMigration() // Temporary solution for alpha phase
+                    .build()
 
                 INSTANCE = instance
                 instance

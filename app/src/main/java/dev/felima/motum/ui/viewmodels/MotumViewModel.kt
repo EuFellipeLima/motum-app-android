@@ -2,13 +2,14 @@ package dev.felima.motum.ui.viewmodels
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import dev.felima.motum.R
+import dev.felima.motum.data.remote.dto.VersionDto
 import dev.felima.motum.data.repository.MotumRepository
+import dev.felima.motum.data.repository.UpdateCheckResult
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
-import dev.felima.motum.R
-import dev.felima.motum.data.remote.dto.VersionDto
 
 class MotumViewModel(
     private val repository: MotumRepository
@@ -16,6 +17,9 @@ class MotumViewModel(
 
     private val _updateInfo = MutableStateFlow<VersionDto?>(null)
     val updateInfo: StateFlow<VersionDto?> = _updateInfo.asStateFlow()
+
+    private val _isSchemaIncompatible = MutableStateFlow(false)
+    val isSchemaIncompatible: StateFlow<Boolean> = _isSchemaIncompatible.asStateFlow()
 
     private val _downloadProgress = MutableStateFlow(0f)
     val downloadProgress: StateFlow<Float> = _downloadProgress.asStateFlow()
@@ -30,17 +34,35 @@ class MotumViewModel(
 
     fun resetUpdateState() {
         _updateInfo.value = null
+        _isSchemaIncompatible.value = false
         _downloadProgress.value = 0f
         _updateError.value = null
     }
 
     fun checkForUpdates() {
         viewModelScope.launch {
-            _updateInfo.value = repository.checkAvailability()
+            when (val result = repository.checkAvailability()) {
+                is UpdateCheckResult.UpdateAvailable -> {
+                    _isSchemaIncompatible.value = false
+                    _updateInfo.value = result.version
+                }
+
+                is UpdateCheckResult.IncompatibleAppRequired -> {
+                    _isSchemaIncompatible.value = true
+                    _updateInfo.value = result.version
+                }
+
+                UpdateCheckResult.UpToDate -> {
+                    _isSchemaIncompatible.value = false
+                    _updateInfo.value = null
+                }
+            }
         }
     }
 
     fun startUpdate() {
+        if (_isSchemaIncompatible.value) return
+
         _downloadProgress.value = 0f
         _updateError.value = null
 

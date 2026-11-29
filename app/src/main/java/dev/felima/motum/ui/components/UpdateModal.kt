@@ -13,7 +13,6 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CloudDone
@@ -21,12 +20,12 @@ import androidx.compose.material.icons.filled.CloudSync
 import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
+import androidx.compose.material.icons.filled.WarningAmber
 import androidx.compose.material.icons.outlined.CloudDownload
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -36,11 +35,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import dev.felima.motum.UpdateStatus
-import kotlinx.coroutines.delay
-import dev.felima.motum.data.remote.dto.VersionDto
 import dev.felima.motum.R
-
+import dev.felima.motum.UpdateStatus
+import dev.felima.motum.data.remote.dto.VersionDto
+import kotlinx.coroutines.delay
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalMaterial3Api::class)
 @Composable
@@ -64,7 +62,9 @@ fun UpdateModal(
     ModalBottomSheet(
         onDismissRequest = {
             if (status != UpdateStatus.DOWNLOADING) {
-                onStatusChange(UpdateStatus.IDLE)
+                if (status != UpdateStatus.AVAILABLE && status != UpdateStatus.INCOMPATIBLE) {
+                    onStatusChange(UpdateStatus.IDLE)
+                }
                 onDismiss()
             }
         },
@@ -88,13 +88,20 @@ fun UpdateModal(
                 when (currentStatus) {
                     UpdateStatus.AVAILABLE -> UpdateAvailableContent(
                         versionInfo = versionInfo,
-                        onDismiss = {
-                            onDismiss()
-                        },
+                        isIncompatible = false,
+                        onDismiss = onDismiss,
                         onUpdateClick = { onStatusChange(UpdateStatus.DOWNLOADING) }
                     )
 
+                    UpdateStatus.INCOMPATIBLE -> UpdateAvailableContent(
+                        versionInfo = versionInfo,
+                        isIncompatible = true,
+                        onDismiss = onDismiss,
+                        onUpdateClick = {}
+                    )
+
                     UpdateStatus.DOWNLOADING -> UpdateDownloadingContent(progress, currentStage)
+
                     UpdateStatus.READY_TO_INSTALL -> UpdateReadyContent(
                         onDismiss = {
                             onStatusChange(UpdateStatus.IDLE)
@@ -120,42 +127,82 @@ fun UpdateModal(
 }
 
 @Composable
-fun UpdateAvailableContent(versionInfo: VersionDto?, onDismiss: () -> Unit, onUpdateClick: () -> Unit) {
+fun UpdateAvailableContent(
+    versionInfo: VersionDto?,
+    isIncompatible: Boolean,
+    onDismiss: () -> Unit,
+    onUpdateClick: () -> Unit
+) {
     var expandedDetails by remember { mutableStateOf(false) }
 
     Icon(
-        Icons.Outlined.CloudDownload,
-        contentDescription = "Update Available",
-        tint = MaterialTheme.colorScheme.primary,
+        imageVector = if (isIncompatible) Icons.Default.WarningAmber else Icons.Outlined.CloudDownload,
+        contentDescription = stringResource(
+            id = if (isIncompatible) R.string.updater_title_incompatible else R.string.update_available
+        ),
+        tint = if (isIncompatible) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
         modifier = Modifier.size(48.dp)
     )
     Spacer(modifier = Modifier.height(16.dp))
     Text(
-        text = stringResource(R.string.updater_title_available),
+        text = stringResource(
+            id = if (isIncompatible) R.string.updater_title_incompatible else R.string.updater_title_available
+        ),
         style = MaterialTheme.typography.headlineSmall,
         fontWeight = FontWeight.Bold,
-        color = MaterialTheme.colorScheme.onSurface
+        color = MaterialTheme.colorScheme.onSurface,
+        textAlign = TextAlign.Center
     )
     Spacer(modifier = Modifier.height(16.dp))
+
+    if (isIncompatible) {
+        Surface(
+            color = MaterialTheme.colorScheme.errorContainer,
+            shape = RoundedCornerShape(16.dp),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text(
+                text = stringResource(R.string.updater_msg_incompatible),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onErrorContainer,
+                modifier = Modifier.padding(16.dp)
+            )
+        }
+        Spacer(modifier = Modifier.height(12.dp))
+    }
 
     Surface(
         color = MaterialTheme.colorScheme.surfaceContainerHighest,
         shape = RoundedCornerShape(16.dp),
-        modifier = Modifier.fillMaxWidth().animateContentSize()
+        modifier = Modifier
+            .fillMaxWidth()
+            .animateContentSize()
     ) {
-        Column(modifier = Modifier.padding(start = 16.dp, top = 16.dp, end = 16.dp)) {
+        Column(modifier = Modifier.padding(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 8.dp)) {
             versionInfo?.updateSummary?.let { summary ->
                 if (summary.newVehiclesCount > 0) {
-                    Text(text = "• " + stringResource(R.string.updater_changelog_vehicles, summary.newVehiclesCount), style = MaterialTheme.typography.bodyMedium)
+                    Text(
+                        text = "• " + stringResource(R.string.updater_changelog_vehicles, summary.newVehiclesCount),
+                        style = MaterialTheme.typography.bodyMedium
+                    )
                 }
                 if (summary.newEnginesCount > 0) {
-                    Text(text = "• " + stringResource(R.string.updater_changelog_engines, summary.newEnginesCount), style = MaterialTheme.typography.bodyMedium)
+                    Text(
+                        text = "• " + stringResource(R.string.updater_changelog_engines, summary.newEnginesCount),
+                        style = MaterialTheme.typography.bodyMedium
+                    )
                 }
                 if (summary.newPlatformsCount > 0) {
-                    Text(text = "• " + stringResource(R.string.updater_changelog_platforms, summary.newPlatformsCount), style = MaterialTheme.typography.bodyMedium)
+                    Text(
+                        text = "• " + stringResource(R.string.updater_changelog_platforms, summary.newPlatformsCount),
+                        style = MaterialTheme.typography.bodyMedium
+                    )
                 }
                 if (summary.bugFixes) {
-                    Text(text = "• " + stringResource(R.string.updater_changelog_bug_fixes), style = MaterialTheme.typography.bodyMedium)
+                    Text(
+                        text = "• " + stringResource(R.string.updater_changelog_bug_fixes),
+                        style = MaterialTheme.typography.bodyMedium
+                    )
                 }
 
                 if (summary.highlights.isNotEmpty()) {
@@ -171,7 +218,11 @@ fun UpdateAvailableContent(versionInfo: VersionDto?, onDismiss: () -> Unit, onUp
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = if (expandedDetails) stringResource(R.string.updater_changelog_hide_details) else stringResource(R.string.updater_changelog_view_details),
+                            text = if (expandedDetails) {
+                                stringResource(R.string.updater_changelog_hide_details)
+                            } else {
+                                stringResource(R.string.updater_changelog_view_details)
+                            },
                             style = MaterialTheme.typography.labelLarge,
                             color = MaterialTheme.colorScheme.primary
                         )
@@ -202,6 +253,7 @@ fun UpdateAvailableContent(versionInfo: VersionDto?, onDismiss: () -> Unit, onUp
             } ?: Text(
                 text = stringResource(R.string.updater_changelog_loading),
                 style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.padding(bottom = 8.dp)
             )
         }
     }
@@ -238,11 +290,12 @@ fun UpdateAvailableContent(versionInfo: VersionDto?, onDismiss: () -> Unit, onUp
         )
         Button(
             onClick = onUpdateClick,
+            enabled = !isIncompatible,
             interactionSource = updateInteractionSource,
             shape = RoundedCornerShape(updateCornerRadius),
-            ) {
-                Text(stringResource(R.string.updater_button_update))
-            }
+        ) {
+            Text(stringResource(R.string.updater_button_update))
+        }
     }
 }
 
@@ -263,7 +316,7 @@ fun UpdateDownloadingContent(progress: Float, currentStage: String) {
     )
     Spacer(modifier = Modifier.height(24.dp))
 
-    val animatedProgress by  animateFloatAsState(
+    val animatedProgress by animateFloatAsState(
         targetValue = progress,
         animationSpec = tween(durationMillis = 1000),
         label = "ProgressAnimation"
@@ -293,7 +346,6 @@ fun UpdateDownloadingContent(progress: Float, currentStage: String) {
             color = MaterialTheme.colorScheme.primary
         )
     }
-
 }
 
 @Composable
@@ -318,9 +370,9 @@ fun UpdateReadyContent(onDismiss: () -> Unit) {
     )
     Spacer(modifier = Modifier.height(32.dp))
 
-    val finalInteractionSouce = remember { MutableInteractionSource() }
-    val isFinalPressed by finalInteractionSouce.collectIsPressedAsState()
-    val isFinalHovered by finalInteractionSouce.collectIsHoveredAsState()
+    val finalInteractionSource = remember { MutableInteractionSource() }
+    val isFinalPressed by finalInteractionSource.collectIsPressedAsState()
+    val isFinalHovered by finalInteractionSource.collectIsHoveredAsState()
     val finalCornerRadius by animateDpAsState(
         targetValue = if (isFinalPressed || isFinalHovered) 12.dp else 50.dp,
         animationSpec = tween(250),
@@ -329,11 +381,11 @@ fun UpdateReadyContent(onDismiss: () -> Unit) {
 
     Button(
         onClick = onDismiss,
-        interactionSource = finalInteractionSouce,
+        interactionSource = finalInteractionSource,
         shape = RoundedCornerShape(finalCornerRadius),
         modifier = Modifier.fillMaxWidth()
     ) {
-       Text((stringResource(R.string.updater_button_complete)))
+        Text(stringResource(R.string.updater_button_complete))
     }
 }
 
@@ -397,6 +449,5 @@ fun UpdateFailedContent(onDismiss: () -> Unit, onRetry: () -> Unit) {
         ) {
             Text(stringResource(R.string.updater_button_retry))
         }
-
     }
 }

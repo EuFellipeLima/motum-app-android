@@ -2,50 +2,49 @@ package dev.felima.motum.data.remote.dto
 
 import com.squareup.moshi.JsonClass
 import dev.felima.motum.data.local.entities.EngineEntity
-import dev.felima.motum.data.local.entities.TuneRoom
+import dev.felima.motum.data.local.entities.EngineOutputRoom
 
 @JsonClass(generateAdapter = true)
 data class EngineDto(
     val id: String,
     val family_id: String,
+    val engine_code: String? = null,
     val layout_geometry: String,
-    val cylinders: Int?,
-    val rotors: Int?,
+    val cylinders: Int? = null,
+    val rotors: Int? = null,
     val displacement_cc: Int,
-    val bore_mm: Double?,
-    val stroke_mm: Double?,
-    val valves_per_cylinder: Int?,
-    val valvetrain: String?,
-    val camshaft_drive: String?,
-    val compression_ratio: Double?,
-    val fuel_system: String?,
-    val aspiration: String?,
-    val tappets: String?,
-    val tunes: List<TuneDto>
+    val bore_mm: Double? = null,
+    val stroke_mm: Double? = null,
+    val valves_per_cylinder: Int? = null,
+    val valvetrain: String? = null,
+    val camshaft_drive: String? = null,
+    val tappets: String? = null,
+    val compression_ratio: Double? = null,
+    val block_material: String? = null,
+    val head_material: String? = null,
+    val fuel_system: String? = null,
+    val aspiration: String? = null,
+    val output: List<EngineOutputDto> = emptyList(),
+    val sources: Map<String, String>? = null
 )
 
 @JsonClass(generateAdapter = true)
-data class TuneDto(
-    val power_kw_ethanol: Double?,
-    val power_rpm_ethanol: Int?,
-    val torque_nm_ethanol: Double?,
-    val torque_rpm_ethanol: Int?,
-    val power_kw_gasoline: Double?,
-    val power_rpm_gasoline: Int?,
-    val torque_nm_gasoline: Double?,
-    val torque_rpm_gasoline: Int?,
-    val power_kw_diesel: Double?,
-    val power_rpm_diesel: Int?,
-    val torque_nm_diesel: Double?,
-    val torque_rpm_diesel: Int?
+data class EngineOutputDto(
+    val fuel: String,
+    val fuel_spec: String? = null,
+    val power_kw: Double? = null,
+    val power_rpm_start: Int? = null,
+    val power_rpm_end: Int? = null,
+    val torque_nm: Double? = null,
+    val torque_rpm_start: Int? = null,
+    val torque_rpm_end: Int? = null
 )
 
 fun EngineDto.toEntity(): EngineEntity {
-    val primaryTune = this.tunes.firstOrNull()
-
     return EngineEntity(
         id = this.id,
         family_id = this.family_id,
+        engine_code = this.engine_code,
         layout_geometry = this.layout_geometry,
         cylinders = this.cylinders,
         rotors = this.rotors,
@@ -55,24 +54,24 @@ fun EngineDto.toEntity(): EngineEntity {
         valves_per_cylinder = this.valves_per_cylinder,
         valvetrain = this.valvetrain,
         camshaft_drive = this.camshaft_drive,
+        tappets = this.tappets,
         compression_ratio = this.compression_ratio,
+        block_material = this.block_material,
+        head_material = this.head_material,
         fuel_system = this.fuel_system,
         aspiration = this.aspiration,
-        tappets = this.tappets,
-
-        performance = TuneRoom(
-            power_kw_ethanol = primaryTune?.power_kw_ethanol,
-            power_rpm_ethanol = primaryTune?.power_rpm_ethanol,
-            torque_nm_ethanol = primaryTune?.torque_nm_ethanol,
-            torque_rpm_ethanol = primaryTune?.torque_rpm_ethanol,
-            power_kw_gasoline = primaryTune?.power_kw_gasoline,
-            power_rpm_gasoline = primaryTune?.power_rpm_gasoline,
-            torque_nm_gasoline = primaryTune?.torque_nm_gasoline,
-            torque_rpm_gasoline = primaryTune?.torque_rpm_gasoline,
-            power_kw_diesel = primaryTune?.power_kw_diesel,
-            power_rpm_diesel = primaryTune?.power_rpm_diesel,
-            torque_nm_diesel = primaryTune?.torque_nm_diesel,
-            torque_rpm_diesel = primaryTune?.torque_rpm_diesel
-        )
+        output = this.output.map {
+            EngineOutputRoom(
+                fuel = it.fuel,
+                fuel_spec = it.fuel_spec,
+                power_kw = it.power_kw,
+                power_rpm_start = it.power_rpm_start,
+                power_rpm_end = it.power_rpm_end,
+                torque_nm = it.torque_nm,
+                torque_rpm_start = it.torque_rpm_start,
+                torque_rpm_end = it.torque_rpm_end
+            )
+        },
+        sources = this.sources
     )
 }

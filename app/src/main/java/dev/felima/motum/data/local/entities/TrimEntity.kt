@@ -3,9 +3,7 @@ package dev.felima.motum.data.local.entities
 import androidx.room.Embedded
 import androidx.room.Entity
 import androidx.room.PrimaryKey
-import androidx.room.TypeConverter
-import com.squareup.moshi.Moshi
-import com.squareup.moshi.Types
+import com.squareup.moshi.JsonClass
 
 @Entity(tableName = "trims")
 data class TrimEntity(
@@ -13,35 +11,94 @@ data class TrimEntity(
     val id: String,
     val base_id: String,
     val trim_name: String,
-    val year: Int,
-    val engine_id: String,
+    val start_year: Int,
+    val end_year: Int?,
+    val market: String?,
+    val body_style: String,
+    val doors: Int?,
+    val seats: Int?,
+    val powertrain_type: String,
+    val engine_id: String?,
+
+    @Embedded(prefix = "sys_")
+    val system_output: SystemOutputRoom?,
+
+    val electric_drive: ElectricDriveRoom?,
+
+    @Embedded(prefix = "bat_")
+    val battery: BatteryRoom?,
 
     @Embedded(prefix = "trans_")
     val transmission: TransmissionRoom,
 
     @Embedded(prefix = "layout_")
-    val engine_layout: EngineLayoutRoom,
+    val engine_layout: EngineLayoutRoom?,
 
     @Embedded(prefix = "dim_")
     val dimensions: DimensionsRoom,
 
+    @Embedded(prefix = "off_")
+    val offroad: OffroadRoom?,
+
     @Embedded(prefix = "chas_")
     val chassis: ChassisRoom,
 
-    @Embedded(prefix = "perf_")
-    val performance: PerformanceRoom,
+    val performance: List<TrimPerformanceRoom>,
+    val economy: List<TrimEconomyRoom>,
 
-    @Embedded(prefix = "auto_")
-    val autonomy: AutonomyRoom,
+    @Embedded(prefix = "emis_")
+    val emissions: EmissionsRoom?,
 
     val sources: Map<String, String>?
+)
+
+data class SystemOutputRoom(
+    val power_kw: Double?,
+    val torque_nm: Double?
+)
+
+@JsonClass(generateAdapter = true)
+data class ElectricDriveRoom(
+    val total_power_kw: Double? = null,
+    val total_torque_nm: Double? = null,
+    val motors: List<ElectricMotorTrimRoom> = emptyList()
+)
+
+@JsonClass(generateAdapter = true)
+data class ElectricMotorTrimRoom(
+    val motor_id: String? = null,
+    val code: String? = null,
+    val position: String? = null,
+    val type: String? = null,
+    val count: Int = 1,
+    val peak_power_kw: Double? = null,
+    val rated_power_kw: Double? = null,
+    val power_rpm_start: Int? = null,
+    val power_rpm_end: Int? = null,
+    val torque_nm: Double? = null,
+    val torque_rpm_start: Int? = null,
+    val torque_rpm_end: Int? = null
+)
+
+data class BatteryRoom(
+    val chemistry: String?,
+    val voltage_v: Int?,
+    val capacity_gross_kwh: Double?,
+    val capacity_net_kwh: Double?,
+    val max_ac_kw: Double?,
+    val max_dc_kw: Double?,
+    val fast_charge_80_min: Int?,
+    val electric_range_km: Int?,
+    val energy_consumption_kwh_100km: Double?,
+    val range_standard: String?
 )
 
 data class TransmissionRoom(
     val type: String,
     val traction: String,
-    val gears: Int,
-    val gearboxCode: String?
+    val gearbox_name: String?,
+    val gearbox_code: String?,
+    val gears: Int?
 )
 
 data class EngineLayoutRoom(
@@ -50,58 +107,86 @@ data class EngineLayoutRoom(
 )
 
 data class DimensionsRoom(
-    val length_mm: Int,
-    val width_mm: Int,
-    val height_mm: Int,
-    val wheelbase_mm: Int,
-    val weight_kg: Int,
-    val boot_capacity_l: Int,
-    val fuel_tank_l: Int
+    val length_mm: Int?,
+    val width_mm: Int?,
+    val width_with_mirrors_mm: Int?,
+    val height_mm: Int?,
+    val wheelbase_mm: Int?,
+    val track_front_mm: Int?,
+    val track_rear_mm: Int?,
+    val ground_clearance_mm: Int?,
+    val drag_coefficient_cd: Double?,
+    val weight_kg: Int?,
+    val dry_weight_kg: Int?,
+    val payload_kg: Int?,
+    val towing_capacity_kg: Int?,
+    val boot_capacity_l: Int?,
+    val boot_capacity_max_l: Int?,
+    val frunk_capacity_l: Int?,
+    val fuel_tank_l: Int?,
+    val adblue_tank_l: Int?
+)
+
+data class OffroadRoom(
+    val approach_angle_deg: Double?,
+    val breakover_angle_deg: Double?,
+    val departure_angle_deg: Double?
 )
 
 data class ChassisRoom(
     val steering_assist: String?,
+    val rear_wheel_steering: Boolean?,
     val turning_circle_m: Double?,
     val suspension_front: String?,
     val suspension_rear: String?,
+    val springs_front: String?,
+    val springs_rear: String?,
     val brakes_front: String?,
+    val brakes_front_mm: Int?,
     val brakes_rear: String?,
+    val brakes_rear_mm: Int?,
+    val abs: Boolean?,
     val tires_front: String?,
-    val tires_rear: String?
+    val tires_rear: String?,
+    val rim_width_front_in: Double?,
+    val rim_width_rear_in: Double?,
+    val optional: ChassisOptionalRoom?
 )
 
-data class PerformanceRoom(
-    val top_speed_kmh: Int?,
-    val acceleration_0_100_s: Double?,
-    val consumption_urban_ethanol_kml: Double?,
-    val consumption_road_ethanol_kml: Double?,
-    val consumption_urban_gasoline_kml: Double?,
-    val consumption_road_gasoline_kml: Double?,
-    val consumption_urban_diesel_kml: Double?,
-    val consumption_road_diesel_kml: Double?
+@JsonClass(generateAdapter = true)
+data class ChassisOptionalRoom(
+    val steering_assist: String? = null,
+    val rear_wheel_steering: Boolean? = null,
+    val springs_front: String? = null,
+    val springs_rear: String? = null,
+    val brakes_front: String? = null,
+    val brakes_rear: String? = null,
+    val abs: Boolean? = null,
+    val tires: List<String>? = null
 )
 
-data class AutonomyRoom(
-    val urban_ethanol_km: Int?,
-    val urban_gasoline_km: Int?,
-    val road_ethanol_km: Int?,
-    val road_gasoline_km: Int?,
-    val urban_diesel_km: Int?,
-    val road_diesel_km: Int?
+@JsonClass(generateAdapter = true)
+data class TrimPerformanceRoom(
+    val fuel: String? = null,
+    val top_speed_kmh: Int? = null,
+    val acceleration_0_100_s: Double? = null
 )
 
-class MapStringStringConverter {
-    private val moshi = Moshi.Builder().build()
-    private val type = Types.newParameterizedType(Map::class.java, String::class.java, String::class.java)
-    private val adapter = moshi.adapter<Map<String, String>>(type)
+@JsonClass(generateAdapter = true)
+data class TrimEconomyRoom(
+    val fuel: String,
+    val fuel_spec: String? = null,
+    val standard: String? = null,
+    val urban_kml: Double? = null,
+    val road_kml: Double? = null,
+    val combined_kml: Double? = null,
+    val urban_range_km: Int? = null,
+    val road_range_km: Int? = null,
+    val combined_range_km: Int? = null
+)
 
-    @TypeConverter
-    fun fromString(value: String): Map<String, String>? {
-        return adapter.fromJson(value)
-    }
-
-    @TypeConverter
-    fun fromMap(map: Map<String, String>?): String {
-        return adapter.toJson(map)
-    }
-}
+data class EmissionsRoom(
+    val standard: String?,
+    val co2_g_km: Int?,
+    val cycle: String?
+)

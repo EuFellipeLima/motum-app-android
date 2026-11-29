@@ -28,6 +28,7 @@ import androidx.compose.material.icons.outlined.Build
 import androidx.compose.material.icons.outlined.DirectionsCar
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.filled.Sync
+import androidx.compose.material.icons.filled.WarningAmber
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -127,7 +128,7 @@ class MainActivity : ComponentActivity() {
 }
 
 enum class UpdateStatus {
-    IDLE, AVAILABLE, DOWNLOADING, READY_TO_INSTALL, FAILED
+    IDLE, AVAILABLE, INCOMPATIBLE, DOWNLOADING, READY_TO_INSTALL, FAILED
 }
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalMaterial3Api::class)
@@ -166,6 +167,20 @@ fun MotumMainScreen(
     val updateInfo by viewModel?.updateInfo?.collectAsState() ?: remember { mutableStateOf(null) }
 
     val updateError by viewModel?.updateError?.collectAsState() ?: remember { mutableStateOf(null) }
+
+    val isSchemaIncompatible by viewModel?.isSchemaIncompatible?.collectAsState()
+        ?: remember { mutableStateOf(false) }
+
+    LaunchedEffect(updateInfo, isSchemaIncompatible) {
+        val targetStatus = if (isSchemaIncompatible) UpdateStatus.INCOMPATIBLE else UpdateStatus.AVAILABLE
+        if (updateInfo != null && viewModel?.hasAutoOpened == false) {
+            updateStatus = targetStatus
+            showUpdateModal = true
+            viewModel.hasAutoOpened = true
+        } else if (updateInfo != null && viewModel?.hasAutoOpened == true && updateStatus == UpdateStatus.IDLE) {
+            updateStatus = targetStatus
+        }
+    }
 
     LaunchedEffect(updateError) {
         if (updateError != null) {
@@ -292,6 +307,11 @@ fun MotumMainScreen(
                                 UpdateStatus.AVAILABLE -> {
                                     IconButton(onClick = { showUpdateModal = true }) {
                                         Icon(Icons.Default.CloudDownload, "Update", tint = MaterialTheme.colorScheme.tertiary)
+                                    }
+                                }
+                                UpdateStatus.INCOMPATIBLE -> {
+                                    IconButton(onClick = { showUpdateModal = true }) {
+                                        Icon(Icons.Default.WarningAmber, "App update required", tint = MaterialTheme.colorScheme.error)
                                     }
                                 }
                                 UpdateStatus.DOWNLOADING -> {

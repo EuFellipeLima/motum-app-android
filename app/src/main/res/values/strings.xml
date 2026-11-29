@@ -1,12 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- App Identity -->
     <string name="app_name" translatable="false">Motum</string>
     <string name="app_title_caps" translatable="false">MOTUM</string>
 
-    <string name="update_available">Update Available</string>
-    <string name="update_downloading">Downloading…</string>
-    <string name="update_ready">Ready!</string>
-
+    <!-- Navigation & Tabs -->
     <string name="tab_vehicles">Vehicles</string>
     <string name="tab_engines">Engines</string>
     <string name="tab_platforms">Platforms</string>
@@ -43,6 +41,11 @@
     <string name="about_title">About %s</string>
     <string name="about_version">Version %s</string>
 
+    <!-- Database Updater -->
+    <string name="update_available">Update Available</string>
+    <string name="update_downloading">Downloading…</string>
+    <string name="update_ready">Ready!</string>
+
     <string name="updater_title_available">Database Update Available</string>
     <string name="updater_changelog_vehicles">%d new vehicles added</string>
     <string name="updater_changelog_engines">%d new engines added</string>
@@ -53,146 +56,307 @@
     <string name="updater_changelog_loading">Fetching update details…</string>
     <string name="updater_button_dismiss">Not now</string>
     <string name="updater_button_update">Update Database</string>
+
     <string name="updater_status_downloading">Downloading &amp; Installing…</string>
     <string name="updater_status_converting">Converting data…</string>
-    <string name="updater_title_complete">Update Complete!</string>
-    <string name="updater_msg_complete">Your offline database is ready to rev.</string>
-    <string name="updater_button_complete">Got it</string>
     <string name="updater_stage_connecting">Connecting to server…</string>
     <string name="updater_stage_downloading">Downloading database…</string>
     <string name="updater_stage_extracting">Extracting files…</string>
     <string name="updater_stage_saving">Saving to database…</string>
     <string name="updater_stage_finishing">Finishing up…</string>
 
-    <!-- Updater Failed State -->
+    <string name="updater_title_complete">Update Complete!</string>
+    <string name="updater_msg_complete">Your offline database is ready to rev.</string>
+    <string name="updater_button_complete">Got it</string>
+
     <string name="updater_title_failed">Update Failed</string>
     <string name="updater_msg_failed_unknown">An unknown error occurred while downloading the database. Please check your connection and try again.</string>
     <string name="updater_button_retry">Try Again</string>
 
-    <!-- Vehicles Screen -->
+    <string name="updater_title_incompatible">App Update Required</string>
+    <string name="updater_msg_incompatible">A newer database update was found, but your current version of Motum isn\'t compatible with it. Please check if a newer version of Motum is available and update the app.</string>
+
+    <!-- Vehicles Screens & General UI -->
     <string name="screen_brands">Brands</string>
     <string name="screen_models">Models</string>
     <string name="screen_generations">Generations</string>
-    <string name="label_generations">%d generations</string>
+    <string name="screen_tech_specs">Tech Specs</string>
+
     <string name="action_back">Back</string>
     <string name="action_next">Next</string>
 
-    <string name="screen_tech_specs">Tech Specs</string>
-    <string name="placeholder_image_carousel">Image Carousel Placeholder</string>
+    <string name="label_generations">%d generations</string>
     <string name="label_production">Production: %s</string>
+    <string name="label_present">Present</string>
     <string name="label_trim">Trim</string>
     <string name="label_engine">Engine</string>
+    <string name="label_yes">Yes</string>
+    <string name="label_no">No</string>
+    <string name="label_doors_short">%dd</string>
+    <string name="label_seats_short">%d seats</string>
 
+    <string name="placeholder_image_carousel">Image Carousel Placeholder</string>
+    <string name="msg_no_sources">No sources provided</string>
+    <string name="error_db_empty">Database is empty. Please update the app.</string>
+    <string name="state_loading">Loading…</string>
+
+    <string name="spec_factory_optional">Factory option: %1$s</string>
+    <string name="spec_factory_optional_available">Available as a factory option</string>
+
+    <!-- Spec Cards -->
     <string name="card_engine_mechanics">Engine Mechanics</string>
     <string name="card_engine_output">Engine Output</string>
     <string name="card_vehicle_performance">Vehicle Performance</string>
     <string name="card_transmission_drivetrain">Transmission &amp; Drivetrain</string>
     <string name="card_dimensions_capacities">Dimensions &amp; Capacities</string>
+    <string name="card_offroad">Off-Road Geometry</string>
     <string name="card_chassis">Chassis</string>
     <string name="card_autonomy_economy">Autonomy &amp; Economy</string>
-    <string name="card_sources">Sources</string>
+    <string name="card_emissions">Emissions</string>
     <string name="card_lineage">Lineage</string>
+    <string name="card_sources">Sources</string>
 
+    <!-- Specs: Engine -->
     <string name="spec_engine_family">Engine Family</string>
+    <string name="spec_engine_code">Engine Code</string>
     <string name="spec_layout">Layout</string>
     <string name="spec_displacement">Displacement</string>
     <string name="spec_unit_volume">Cylinder Unit Volume</string>
-    <string name="spec_aspiration">Aspiration</string>
-    <string name="spec_fuel_system">Fuel System</string>
-    <string name="spec_power_flex">Power (Eth/Gas)</string>
-    <string name="spec_power_eth">Power (Eth)</string>
-    <string name="spec_power_gas">Power (Gas)</string>
-    <string name="spec_torque_flex">Torque (Eth/Gas)</string>
-    <string name="spec_torque_eth">Torque (Eth)</string>
-    <string name="spec_torque_gas">Torque (Gas)</string>
-    <string name="spec_0_100">0–100 km/h</string>
-    <string name="spec_0_60">0–60 mph</string>
-    <string name="spec_top_speed">Top Speed</string>
     <string name="spec_bore_stroke">Bore x Stroke</string>
     <string name="spec_compression">Compression Ratio</string>
     <string name="spec_camshaft_drive">Camshaft Drive</string>
     <string name="spec_tappets">Tappets</string>
+    <string name="spec_aspiration">Aspiration</string>
+    <string name="spec_fuel_system">Fuel System</string>
+    <string name="spec_block_material">Block Material</string>
+    <string name="spec_head_material">Head Material</string>
+    <string name="spec_power_fuel">Power (%1$s)</string>
+    <string name="spec_torque_fuel">Torque (%1$s)</string>
 
+    <!-- Specs: Performance -->
+    <string name="spec_0_100">0–100 km/h</string>
+    <string name="spec_0_60">0–60 mph</string>
+    <string name="spec_top_speed">Top Speed</string>
+
+    <!-- Specs: Transmission & Drivetrain -->
     <string name="spec_trans_type">Type</string>
     <string name="spec_traction">Traction</string>
     <string name="spec_gears">Gears</string>
+    <string name="spec_gearbox_code">Gearbox</string>
     <string name="spec_engine_position">Engine Position</string>
 
+    <!-- Specs: Dimensions & Capacities -->
     <string name="spec_platform">Platform</string>
+    <string name="spec_body_style">Body Style</string>
+    <string name="spec_doors_seats">Doors / Seats</string>
     <string name="spec_length_width">Length / Width</string>
+    <string name="spec_width_mirrors">Width (incl. mirrors)</string>
     <string name="spec_height">Height</string>
     <string name="spec_wheelbase">Wheelbase</string>
+    <string name="spec_track_front_rear">Track (Front / Rear)</string>
+    <string name="spec_ground_clearance">Ground Clearance</string>
+    <string name="spec_drag_cd">Drag Coefficient (Cd)</string>
     <string name="spec_weight">Weight</string>
+    <string name="spec_dry_weight">Dry Weight</string>
+    <string name="spec_payload">Payload</string>
+    <string name="spec_towing_capacity">Towing Capacity</string>
     <string name="spec_boot_capacity">Boot Capacity</string>
+    <string name="spec_bed_capacity">Truck Bed Volume</string>
+    <string name="spec_cargo_capacity">Cargo Volume</string>
+    <string name="spec_frunk_capacity">Frunk Capacity</string>
     <string name="spec_fuel_tank">Fuel Tank</string>
+    <string name="spec_adblue_tank">AdBlue Tank</string>
 
+    <!-- Specs: Off-Road -->
+    <string name="spec_approach_angle">Approach Angle</string>
+    <string name="spec_breakover_angle">Breakover Angle</string>
+    <string name="spec_departure_angle">Departure Angle</string>
+
+    <!-- Specs: Chassis & Brakes -->
     <string name="spec_steering_assist">Steering Assist</string>
+    <string name="spec_rear_wheel_steering">Rear-Wheel Steering</string>
+    <string name="spec_turning_circle">Turning Circle</string>
     <string name="spec_suspension_front">Front Suspension</string>
     <string name="spec_suspension_rear">Rear Suspension</string>
+    <string name="spec_springs_front">Front Springs</string>
+    <string name="spec_springs_rear">Rear Springs</string>
+    <string name="spec_brakes_front">Front Brakes</string>
+    <string name="spec_brakes_rear">Rear Brakes</string>
+    <string name="spec_abs">ABS Brakes</string>
+    <string name="spec_tires">Tires</string>
+    <string name="spec_tires_front">Front Tires</string>
+    <string name="spec_tires_rear">Rear Tires</string>
 
-    <string name="spec_urban_flex">Urban (Eth/Gas)</string>
-    <string name="spec_road_flex">Road (Eth/Gas)</string>
-    <string name="spec_total_range_flex">Total Range (Eth/Gas)</string>
+    <!-- Specs: Economy & Emissions -->
+    <string name="spec_urban">Urban</string>
+    <string name="spec_road">Highway</string>
+    <string name="spec_combined">Combined</string>
+    <string name="spec_range_urban">Urban Range</string>
+    <string name="spec_range_road">Highway Range</string>
+    <string name="spec_range_combined">Combined Range</string>
+    <string name="spec_emissions_standard">Standard</string>
+    <string name="spec_co2">CO₂ Emissions</string>
 
-    <string name="val_inline">Inline</string>
-    <string name="val_v">V</string>
-    <string name="val_boxer">Boxer</string>
-    <string name="val_flat">Flat</string>
-    <string name="val_w">W</string>
-    <string name="val_rotary">Rotary</string>
-    <string name="val_sohc">SOHC</string>
-    <string name="val_dohc">DOHC</string>
-    <string name="val_naturally_aspirated">Naturally Aspirated</string>
-    <string name="val_turbocharged">Turbocharged</string>
-    <string name="val_supercharged">Supercharged</string>
-    <string name="val_twin_turbo">Twin-Turbo</string>
-    <string name="val_twin_charged">Twin-charged</string>
-    <string name="val_multipoint_injection">Multipoint Injection</string>
-    <string name="val_direct_injection">Direct Injection</string>
-    <string name="val_timing_belt">Timing Belt</string>
-    <string name="val_timing_chain">Timing Chain</string>
-    <string name="val_gear_driven">Gear Driven</string>
-    <string name="val_solid">Solid</string>
-    <string name="val_longitudinal">Longitudinal</string>
-    <string name="val_transverse">Transverse</string>
-    <string name="val_front">Front</string>
-    <string name="val_rear">Rear</string>
-    <string name="val_mid">Mid</string>
-
-    <string name="val_manual">Manual</string>
-    <string name="val_automatic">Automatic</string>
-    <string name="val_automated_manual">Automated Manual</string>
-    <string name="val_fwd">FWD</string>
-    <string name="val_rwd">RWD</string>
-    <string name="val_awd">AWD</string>
-
-    <string name="val_no">Unassisted</string>
-    <string name="val_hydraulic">Hydraulic</string>
-    <string name="val_electro_hydraulic">Electro-Hydraulic</string>
-    <string name="val_electric">Electric</string>
-    <string name="val_susp_indep_macpherson">Independent MacPherson Strut</string>
-    <string name="val_susp_torsion_beam">Torsion Beam</string>
-    <string name="val_susp_multilink">Multi-link</string>
-    <string name="val_brake_vent_disc">Vented Disc</string>
-    <string name="val_brake_solid_disc">Solid Disc</string>
-    <string name="val_brake_drum">Drum</string>
-
+    <!-- Specs: Lineage -->
     <string name="lineage_predecessor">Predecessor</string>
     <string name="lineage_successor">Successor</string>
     <string name="lineage_coming_soon">Coming soon</string>
 
-    <!-- Fallback Messages -->
-    <string name="error_db_empty">Database is empty. Please update the app.</string>
-    <string name="state_loading">Loading…</string>
+    <!-- Enum Values: Body Styles -->
+    <string name="val_hatchback">Hatchback</string>
+    <string name="val_sedan">Sedan</string>
+    <string name="val_fastback">Fastback</string>
+    <string name="val_wagon">Wagon</string>
+    <string name="val_coupe">Coupe</string>
+    <string name="val_convertible">Convertible</string>
+    <string name="val_suv">SUV</string>
+    <string name="val_pickup">Pickup</string>
+    <string name="val_minivan">Minivan</string>
+    <string name="val_van">Van</string>
 
-    <!-- UI Elements -->
-    <string name="msg_no_sources">No sources provided</string>
-    <string name="label_present">Present</string>
-    <string name="label_urban">(Urban)</string>
-    <string name="label_road">(Road)</string>
+    <!-- Enum Values: Powertrain Types -->
+    <string name="val_ice">Combustion</string>
+    <string name="val_mhev">Mild Hybrid (MHEV)</string>
+    <string name="val_hev">Hybrid (HEV)</string>
+    <string name="val_phev">Plug-in Hybrid (PHEV)</string>
+    <string name="val_reev">Range-Extended EV (REEV)</string>
+    <string name="val_bev">Battery Electric (BEV)</string>
+    <string name="val_fcev">Fuel Cell Electric (FCEV)</string>
+
+    <!-- Enum Values: Engine Geometry & Mounting -->
+    <string name="val_inline">Inline</string>
+    <string name="val_v">V</string>
+    <string name="val_vr">VR</string>
+    <string name="val_w">W</string>
+    <string name="val_boxer">Boxer</string>
+    <string name="val_flat">Flat</string>
+    <string name="val_rotary">Rotary</string>
+    <string name="val_single">Single-cylinder</string>
+
+    <string name="val_longitudinal">Longitudinal</string>
+    <string name="val_transverse">Transverse</string>
+    <string name="val_front">Front</string>
+    <string name="val_mid">Mid</string>
+    <string name="val_rear">Rear</string>
+
+    <!-- Enum Values: Valvetrain, Drive & Tappets -->
+    <string name="val_ohv">OHV (Pushrod)</string>
+    <string name="val_sohc">SOHC</string>
+    <string name="val_dohc">DOHC</string>
+    <string name="val_sv">Side-Valve (Flathead)</string>
+    <string name="val_desmodromic">Desmodromic</string>
+    <string name="val_camless">Camless</string>
+
+    <string name="val_timing_belt">Timing Belt</string>
+    <string name="val_wet_timing_belt">Oil-Immersed Timing Belt</string>
+    <string name="val_timing_chain">Timing Chain</string>
+    <string name="val_gears">Gear-Driven</string>
+    <string name="val_bevel_shaft">Bevel Shaft</string>
+
+    <string name="val_mechanical">Mechanical</string>
+    <string name="val_roller_mechanical">Mechanical Roller</string>
+    <string name="val_roller_hydraulic">Hydraulic Roller</string>
+
+    <!-- Enum Values: Materials -->
+    <string name="val_cast_iron">Cast Iron</string>
+    <string name="val_aluminum">Aluminum</string>
+    <string name="val_cgi">Compacted Graphite Iron (CGI)</string>
+    <string name="val_magnesium">Magnesium Alloy</string>
+
+    <!-- Enum Values: Fuel System & Aspiration -->
+    <string name="val_carburetor">Carburetor</string>
+    <string name="val_singlepoint_injection">Single-Point Injection</string>
+    <string name="val_multipoint_injection">Multipoint Injection</string>
+    <string name="val_direct_injection">Direct Injection</string>
+    <string name="val_dual_injection">Dual Injection (Direct + Port)</string>
+    <string name="val_common_rail">Common Rail Direct Injection</string>
+    <string name="val_unit_injector">Unit Injector</string>
+    <string name="val_mechanical_injection">Mechanical Injection</string>
+
+    <string name="val_naturally_aspirated">Naturally Aspirated</string>
+    <string name="val_turbo">Turbocharged</string>
+    <string name="val_twin_turbo">Twin-Turbo</string>
+    <string name="val_tri_turbo">Tri-Turbo</string>
+    <string name="val_quad_turbo">Quad-Turbo</string>
+    <string name="val_supercharged">Supercharged</string>
+    <string name="val_twincharged">Twincharged</string>
+    <string name="val_e_turbo">Electric-Assisted Turbo</string>
+
+    <!-- Enum Values: Transmission & Traction -->
+    <string name="val_manual">Manual</string>
+    <string name="val_automatic">Automatic</string>
+    <string name="val_automated">Automated Manual</string>
+    <string name="val_dct">Dual-Clutch (DCT)</string>
+    <string name="val_cvt">CVT</string>
+    <string name="val_ecvt">eCVT</string>
+    <string name="val_dht">Dedicated Hybrid (DHT)</string>
+    <string name="val_sequential">Sequential</string>
+    <string name="val_single_speed">Single-Speed</string>
+
+    <string name="val_fwd">FWD</string>
+    <string name="val_rwd">RWD</string>
+    <string name="val_awd">AWD</string>
+    <string name="val_4wd">4WD</string>
+
+    <!-- Enum Values: Steering -->
+    <string name="val_none">Unassisted</string>
+    <string name="val_hydraulic">Hydraulic</string>
+    <string name="val_electro_hydraulic">Electro-Hydraulic</string>
+    <string name="val_electric">Electric</string>
+    <string name="val_steer_by_wire">Steer-by-Wire</string>
+
+    <!-- Enum Values: Suspension, Springs & Brakes -->
+    <string name="val_susp_indep_macpherson">Independent MacPherson Strut</string>
+    <string name="val_susp_indep_double_wishbone">Independent Double Wishbone</string>
+    <string name="val_susp_indep_multilink">Independent Multi-link</string>
+    <string name="val_susp_indep_trailing_arm">Independent Trailing Arm</string>
+    <string name="val_susp_swing_axle">Swing Axle</string>
+    <string name="val_susp_torsion_beam">Torsion Beam</string>
+    <string name="val_susp_solid_axle">Solid Axle</string>
+    <string name="val_susp_de_dion">De Dion Axle</string>
+    <string name="val_susp_pushrod">Pushrod</string>
+    <string name="val_susp_pullrod">Pullrod</string>
+
+    <string name="val_spring_coil">Coil Springs</string>
+    <string name="val_spring_leaf">Leaf Springs</string>
+    <string name="val_spring_transverse_leaf">Transverse Leaf Spring</string>
+    <string name="val_spring_torsion_bar">Torsion Bar</string>
+    <string name="val_spring_air">Air Suspension</string>
+    <string name="val_spring_hydropneumatic">Hydropneumatic</string>
+    <string name="val_spring_rubber">Rubber Cones</string>
+    <string name="val_spring_hydrolastic">Hydrolastic / Hydragas</string>
+
+    <string name="val_brake_vent_disc">Vented Disc</string>
+    <string name="val_brake_solid_disc">Solid Disc</string>
+    <string name="val_brake_drilled_slotted_disc">Drilled / Slotted Disc</string>
+    <string name="val_brake_carbon_ceramic">Carbon-Ceramic Disc</string>
+    <string name="val_brake_drum">Drum</string>
+
+    <!-- Enum Values: Fuels, Test Cycles & Platform Architecture -->
+    <string name="val_gasoline">Gasoline</string>
+    <string name="val_ethanol">Ethanol</string>
+    <string name="val_diesel">Diesel</string>
+    <string name="val_cng">CNG</string>
+    <string name="val_lpg">LPG</string>
+    <string name="val_hydrogen">Hydrogen</string>
+
+    <string name="val_inmetro">INMETRO</string>
+    <string name="val_nbr7024">NBR 7024</string>
+    <string name="val_wltp">WLTP</string>
+    <string name="val_nedc">NEDC</string>
+    <string name="val_epa">EPA</string>
+    <string name="val_cltc">CLTC</string>
+
+    <string name="val_unibody">Unibody</string>
+    <string name="val_body_on_frame">Body-on-Frame</string>
+    <string name="val_skateboard">EV Skateboard</string>
+    <string name="val_spaceframe">Spaceframe</string>
+    <string name="val_monocoque_carbon">Carbon Monocoque</string>
+    <string name="val_backbone">Backbone Chassis</string>
 
     <!-- Content Descriptions (Accessibility) -->
     <string name="cd_brand_logo">%s Logo</string>
     <string name="cd_car_placeholder">Car image placeholder</string>
     <string name="cd_open_link">Open link</string>
+    <string name="cd_factory_optional_info">View factory option details</string>
 </resources>

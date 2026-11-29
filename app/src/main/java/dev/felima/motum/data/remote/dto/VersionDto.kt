@@ -5,6 +5,7 @@ import com.squareup.moshi.JsonClass
 
 @JsonClass(generateAdapter = true)
 data class VersionDto(
+    @Json(name = "schema_version") val schemaVersion: Int = 1,
     @Json(name = "version_code") val versionCode: Long,
     val date: String,
     @Json(name = "download_url") val downloadUrl: String,
