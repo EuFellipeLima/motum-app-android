@@ -5,7 +5,6 @@ import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -147,10 +146,10 @@ fun BrandsGrid(brands: List<Brand>, onBrandClick: (String) -> Unit) {
             ) {
                 items(brands) { brand ->
                     ElevatedCard(
+                        onClick = { onBrandClick(brand.id) },
                         modifier = Modifier
                             .fillMaxWidth()
-                            .aspectRatio(1f)
-                            .clickable { onBrandClick(brand.id) },
+                            .aspectRatio(1f),
                         colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
                     ) {
                         Column(
@@ -229,7 +228,7 @@ fun ModelsList(brandId: String, models: List<CarModel>, onBackClick: () -> Unit,
                 .fillMaxSize()
         ) {
             items(models) { model ->
-                ElevatedCard(modifier = Modifier.fillMaxWidth().clickable { onModelClick(model.id) }) {
+                ElevatedCard(onClick = { onModelClick(model.id) }, modifier = Modifier.fillMaxWidth()) {
                     Row(modifier = Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text(model.name, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
@@ -274,7 +273,7 @@ fun GenerationsList(generations: List<GenerationEntity>, onBackClick: () -> Unit
                 }
             } else {
                 items(generations) { gen ->
-                    ElevatedCard(modifier = Modifier.fillMaxWidth().clickable { onGenerationClick(gen.id) }) {
+                    ElevatedCard(onClick = { onGenerationClick(gen.id) }, modifier = Modifier.fillMaxWidth()) {
                         Row(modifier = Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                             Icon(Icons.Default.DirectionsCar, "Car", tint = MaterialTheme.colorScheme.primary)
                             Spacer(modifier = Modifier.width(16.dp))
