@@ -42,6 +42,7 @@ import androidx.navigation.compose.rememberNavController
 import dev.felima.motum.R
 import dev.felima.motum.data.local.entities.GenerationEntity
 import dev.felima.motum.data.local.entities.TrimEntity
+import dev.felima.motum.ui.components.VehiclePhotoCarousel
 import dev.felima.motum.ui.viewmodels.VehiclesViewModel
 import dev.felima.motum.utils.UnitConverter
 import dev.felima.motum.utils.getStringFromJsonKey
@@ -305,6 +306,7 @@ fun TechSpecsView(
     val generation by viewModel.currentGeneration.collectAsState()
     val predecessorGen by viewModel.predecessorGeneration.collectAsState()
     val successorGen by viewModel.successorGeneration.collectAsState()
+    val vehiclePhotos by viewModel.vehiclePhotos.collectAsState()
 
     if (trims.isEmpty()) {
         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -397,27 +399,35 @@ fun TechSpecsView(
             ) {
                 item(span = StaggeredGridItemSpan.FullLine) {
                     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(220.dp)
-                                .clip(RoundedCornerShape(16.dp))
-                                .background(MaterialTheme.colorScheme.surfaceVariant),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                Icon(
-                                    Icons.Default.DirectionsCar,
-                                    contentDescription = stringResource(id = R.string.cd_car_placeholder),
-                                    modifier = Modifier.size(64.dp),
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
-                                )
-                                Spacer(modifier = Modifier.height(8.dp))
-                                Text(
-                                    stringResource(id = R.string.placeholder_image_carousel),
-                                    style = MaterialTheme.typography.labelLarge,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
+                        if (vehiclePhotos.isNotEmpty()) {
+                            VehiclePhotoCarousel(
+                                photos = vehiclePhotos,
+                                contentPadding = PaddingValues(0.dp),
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                        } else {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(220.dp)
+                                    .clip(RoundedCornerShape(16.dp))
+                                    .background(MaterialTheme.colorScheme.surfaceVariant),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                    Icon(
+                                        Icons.Default.DirectionsCar,
+                                        contentDescription = stringResource(id = R.string.cd_car_placeholder),
+                                        modifier = Modifier.size(64.dp),
+                                        tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
+                                    )
+                                    Spacer(modifier = Modifier.height(8.dp))
+                                    Text(
+                                        stringResource(id = R.string.placeholder_image_carousel),
+                                        style = MaterialTheme.typography.labelLarge,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
                             }
                         }
 

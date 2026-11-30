@@ -7,6 +7,7 @@ import dev.felima.motum.data.local.entities.GenerationEntity
 import dev.felima.motum.data.local.entities.PlatformEntity
 import dev.felima.motum.data.local.entities.TrimEntity
 import dev.felima.motum.data.repository.MotumRepository
+import dev.felima.motum.ui.components.VehiclePhotoItem
 import dev.felima.motum.ui.screens.Brand
 import dev.felima.motum.ui.screens.CarModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -47,6 +48,9 @@ class VehiclesViewModel(private val repository: MotumRepository) : ViewModel() {
 
     private val _basedOnGeneration = MutableStateFlow<GenerationEntity?>(null)
     val basedOnGeneration: StateFlow<GenerationEntity?> = _basedOnGeneration.asStateFlow()
+
+    private val _vehiclePhotos = MutableStateFlow<List<VehiclePhotoItem>>(emptyList())
+    val vehiclePhotos: StateFlow<List<VehiclePhotoItem>> = _vehiclePhotos.asStateFlow()
 
     init {
         observeBrands()
@@ -91,6 +95,7 @@ class VehiclesViewModel(private val repository: MotumRepository) : ViewModel() {
 
             val generation = repository.getGenerationById(genId)
             _currentGeneration.value = generation
+            _vehiclePhotos.value = loadPhotosForGeneration(genId)
 
             if (generation != null) {
                 val platform = repository.getPlatformById(generation.platform_id)
@@ -128,4 +133,30 @@ class VehiclesViewModel(private val repository: MotumRepository) : ViewModel() {
             _currentEngine.value = engineId?.let { repository.getEngineById(it) }
         }
     }
+}
+
+private fun loadPhotosForGeneration(genId: String): List<VehiclePhotoItem> {
+    if (genId != "audi_a3_8v") return emptyList()
+
+    val baseUrl = "https://img.felima.dev"
+    return listOf(
+        VehiclePhotoItem(
+            url = "$baseUrl/vehicles/audi/audi_a3/audi_a3_8v/full/front_34.webp?v=c889ca26",
+            angle = "front_34",
+            author = "Damian B Oh",
+            license = "CC BY-SA 4.0"
+        ),
+        VehiclePhotoItem(
+            url = "$baseUrl/vehicles/audi/audi_a3/audi_a3_8v/full/rear_34.webp?v=4fef6d01",
+            angle = "rear_34",
+            author = "Damian B Oh",
+            license = "CC BY-SA 4.0"
+        ),
+        VehiclePhotoItem(
+            url = "$baseUrl/vehicles/audi/audi_a3/audi_a3_8v/full/front.webp?v=2eb85ee0",
+            angle = "front",
+            author = "Damian B Oh",
+            license = "CC BY-SA 4.0"
+        )
+    )
 }
