@@ -10,7 +10,7 @@ The project serves as a comprehensive database for vehicle specs, engine evoluti
 - **UI:** [Jetpack Compose](https://developer.android.com/compose) with Material 3 Expressive.
 - **Package Name:** `dev.felima.motum`
 - **Minimum SDK:** 31 (Android 12.0)
-- **Target SDK:** 36 (Android 16 / Vanilla Ice Cream)
+- **Target SDK:** 37 (Android 17)
 
 ## 🤝 Contributions
 Contributions are welcome! If you find a bug or have more accurate technical data for a specific vehicle or engine:
