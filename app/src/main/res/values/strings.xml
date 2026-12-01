@@ -354,6 +354,12 @@
     <string name="val_monocoque_carbon">Carbon Monocoque</string>
     <string name="val_backbone">Backbone Chassis</string>
 
+    <!-- Photo Viewer -->
+    <string name="photo_viewer_credit">Photo by %1$s · %2$s</string>
+    <string name="photo_viewer_converted_notice">Converted from the original image for web delivery.</string>
+    <string name="photo_viewer_original_link">View original source</string>
+    <string name="cd_photo_viewer_close">Close photo viewer</string>
+
     <!-- Content Descriptions (Accessibility) -->
     <string name="cd_brand_logo">%s Logo</string>
     <string name="cd_car_placeholder">Car image placeholder</string>

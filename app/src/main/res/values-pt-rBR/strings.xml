@@ -354,6 +354,12 @@
     <string name="val_monocoque_carbon">Monocoque de Carbono</string>
     <string name="val_backbone">Chassi Espinha Dorsal</string>
 
+    <!-- Photo Viewer -->
+    <string name="photo_viewer_credit">Foto por %1$s · %2$s</string>
+    <string name="photo_viewer_converted_notice">Convertida a partir da imagem original para entrega na web.</string>
+    <string name="photo_viewer_original_link">Ver fonte original</string>
+    <string name="cd_photo_viewer_close">Fechar visualizador de foto</string>
+
     <!-- Content Descriptions (Accessibility) -->
     <string name="cd_brand_logo">Logo da %s</string>
     <string name="cd_car_placeholder">Espaço reservado para foto do carro</string>
