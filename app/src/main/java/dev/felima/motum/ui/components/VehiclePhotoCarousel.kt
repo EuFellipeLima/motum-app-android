@@ -65,6 +65,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.isSpecified
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
@@ -424,7 +425,12 @@ private fun VehiclePhotoViewer(
                             activePhoto.author,
                             activePhoto.license
                         )
-                        val linkColor = MaterialTheme.colorScheme.primaryContainer
+                        val isDarkScheme = MaterialTheme.colorScheme.surface.luminance() < 0.5f
+                        val linkColor = if (isDarkScheme) {
+                            MaterialTheme.colorScheme.primary
+                        } else {
+                            MaterialTheme.colorScheme.primaryContainer
+                        }
                         val creditAnnotated = remember(
                             fullCredit,
                             activePhoto.license,
@@ -483,12 +489,12 @@ private fun VehiclePhotoViewer(
                                     Icon(
                                         imageVector = Icons.AutoMirrored.Outlined.OpenInNew,
                                         contentDescription = null,
-                                        tint = MaterialTheme.colorScheme.primaryContainer,
+                                        tint = linkColor,
                                         modifier = Modifier.size(16.dp)
                                     )
                                     Text(
                                         text = stringResource(id = R.string.photo_viewer_original_link),
-                                        color = MaterialTheme.colorScheme.primaryContainer,
+                                        color = linkColor,
                                         fontWeight = FontWeight.Medium
                                     )
                                 }
