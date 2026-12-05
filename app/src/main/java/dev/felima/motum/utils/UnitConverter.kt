@@ -1,6 +1,7 @@
 package dev.felima.motum.utils
 
 import android.content.Context
+import java.text.NumberFormat
 import java.util.Locale
 import kotlin.math.roundToInt
 
@@ -47,22 +48,33 @@ fun Context.getUnitPrefs(): UnitPrefs {
 
 object UnitConverter {
 
+    fun formatDecimal(
+        value: Number,
+        minFractionDigits: Int = 1,
+        maxFractionDigits: Int = minFractionDigits,
+        locale: Locale = Locale.getDefault()
+    ): String = NumberFormat.getNumberInstance(locale).apply {
+        isGroupingUsed = false
+        minimumFractionDigits = minFractionDigits
+        maximumFractionDigits = maxFractionDigits
+    }.format(value)
+
     fun formatPressure(bar: Double, unit: String): String = when (unit) {
-        "kPa" -> String.format(Locale.US, "%.0f kPa", bar * 100.0)
-        "psi" -> String.format(Locale.US, "%.1f psi", bar * 14.5038)
-        else -> String.format(Locale.US, "%.2f bar", bar)
+        "kPa" -> "${formatDecimal(bar * 100.0, 0)} kPa"
+        "psi" -> "${formatDecimal(bar * 14.5038, 1)} psi"
+        else -> "${formatDecimal(bar, 2)} bar"
     }
 
     fun formatPower(kw: Double, unit: String): String = when (unit) {
         "cv" -> "${(kw * 1.35962).roundToInt()} cv"
         "hp" -> "${(kw * 1.34102).roundToInt()} hp"
-        else -> String.format(Locale.US, "%.1f kW", kw)
+        else -> "${formatDecimal(kw, 1)} kW"
     }
 
     fun formatTorque(nm: Double, unit: String): String = when (unit) {
-        "kgfm" -> String.format(Locale.US, "%.1f kgfm", nm / 9.80665)
-        "lb-ft" -> String.format(Locale.US, "%.1f lb-ft", nm * 0.737562)
-        else -> String.format(Locale.US, "%.1f Nm", nm)
+        "kgfm" -> "${formatDecimal(nm / 9.80665, 1)} kgfm"
+        "lb-ft" -> "${formatDecimal(nm * 0.737562, 1)} lb-ft"
+        else -> "${formatDecimal(nm, 1)} Nm"
     }
 
     fun formatRpmRange(start: Int?, end: Int?): String = when {
@@ -101,44 +113,44 @@ object UnitConverter {
     }
 
     fun formatDimension(mm: Int, unit: String): String = when (unit) {
-        "cm" -> String.format(Locale.US, "%.1f cm", mm / 10.0)
-        "m" -> String.format(Locale.US, "%.2f m", mm / 1000.0)
-        "in" -> String.format(Locale.US, "%.1f in", mm / 25.4)
-        "ft" -> String.format(Locale.US, "%.2f ft", mm / 304.8)
+        "cm" -> "${formatDecimal(mm / 10.0, 1)} cm"
+        "m" -> "${formatDecimal(mm / 1000.0, 2)} m"
+        "in" -> "${formatDecimal(mm / 25.4, 1)} in"
+        "ft" -> "${formatDecimal(mm / 304.8, 2)} ft"
         else -> "$mm mm"
     }
 
     fun formatTurningCircle(meters: Double, dimUnit: String): String = when (dimUnit) {
-        "in", "ft" -> String.format(Locale.US, "%.1f ft", meters * 3.28084)
-        else -> String.format(Locale.US, "%.1f m", meters)
+        "in", "ft" -> "${formatDecimal(meters * 3.28084, 1)} ft"
+        else -> "${formatDecimal(meters, 1)} m"
     }
 
     fun formatDisplacement(cc: Int, unit: String): String = when (unit) {
-        "L" -> String.format(Locale.US, "%.1f L", cc / 1000.0)
-        "cu-in" -> String.format(Locale.US, "%.1f cu-in", cc * 0.0610237)
+        "L" -> "${formatDecimal(cc / 1000.0, 1)} L"
+        "cu-in" -> "${formatDecimal(cc * 0.0610237, 1)} cu-in"
         else -> "$cc cm³"
     }
 
     fun formatBoreStroke(boreMm: Double, strokeMm: Double, unit: String): String = when (unit) {
-        "cm" -> String.format(Locale.US, "%.2f x %.2f cm", boreMm / 10.0, strokeMm / 10.0)
-        "m" -> String.format(Locale.US, "%.3f x %.3f m", boreMm / 1000.0, strokeMm / 1000.0)
-        "in" -> String.format(Locale.US, "%.2f x %.2f in", boreMm / 25.4, strokeMm / 25.4)
-        "ft" -> String.format(Locale.US, "%.3f x %.3f ft", boreMm / 304.8, strokeMm / 304.8)
-        else -> String.format(Locale.US, "%.1f x %.1f mm", boreMm, strokeMm)
+        "cm" -> "${formatDecimal(boreMm / 10.0, 2)} x ${formatDecimal(strokeMm / 10.0, 2)} cm"
+        "m" -> "${formatDecimal(boreMm / 1000.0, 3)} x ${formatDecimal(strokeMm / 1000.0, 3)} m"
+        "in" -> "${formatDecimal(boreMm / 25.4, 2)} x ${formatDecimal(strokeMm / 25.4, 2)} in"
+        "ft" -> "${formatDecimal(boreMm / 304.8, 3)} x ${formatDecimal(strokeMm / 304.8, 3)} ft"
+        else -> "${formatDecimal(boreMm, 1)} x ${formatDecimal(strokeMm, 1)} mm"
     }
 
     fun formatLengthWidth(lengthMm: Int, widthMm: Int, unit: String): String = when (unit) {
-        "cm" -> String.format(Locale.US, "%.1f / %.1f cm", lengthMm / 10.0, widthMm / 10.0)
-        "m" -> String.format(Locale.US, "%.2f / %.2f m", lengthMm / 1000.0, widthMm / 1000.0)
-        "in" -> String.format(Locale.US, "%.1f / %.1f in", lengthMm / 25.4, widthMm / 25.4)
-        "ft" -> String.format(Locale.US, "%.2f / %.2f ft", lengthMm / 304.8, widthMm / 304.8)
+        "cm" -> "${formatDecimal(lengthMm / 10.0, 1)} / ${formatDecimal(widthMm / 10.0, 1)} cm"
+        "m" -> "${formatDecimal(lengthMm / 1000.0, 2)} / ${formatDecimal(widthMm / 1000.0, 2)} m"
+        "in" -> "${formatDecimal(lengthMm / 25.4, 1)} / ${formatDecimal(widthMm / 25.4, 1)} in"
+        "ft" -> "${formatDecimal(lengthMm / 304.8, 2)} / ${formatDecimal(widthMm / 304.8, 2)} ft"
         else -> "$lengthMm / $widthMm mm"
     }
 
     fun formatEconomy(value: Double, unit: String, fuel: String): String {
         if (value <= 0.0) return "-"
-        if (fuel == "cng") return String.format(Locale.US, "%.1f km/m³", value)
-        if (fuel == "hydrogen") return String.format(Locale.US, "%.1f km/kg", value)
+        if (fuel == "cng") return "${formatDecimal(value, 1)} km/m³"
+        if (fuel == "hydrogen") return "${formatDecimal(value, 1)} km/kg"
 
         val converted = when (unit) {
             "L/100km" -> 100.0 / value
@@ -146,7 +158,7 @@ object UnitConverter {
             "mpg (UK)" -> value * 2.82481
             else -> value
         }
-        return String.format(Locale.US, "%.1f %s", converted, unit)
+        return "${formatDecimal(converted, 1)} $unit"
     }
 
     fun formatEconomyPair(ethKml: Double?, gasKml: Double?, unit: String): String {
@@ -158,25 +170,25 @@ object UnitConverter {
                 "mpg (UK)" -> kml * 2.82481
                 else -> kml
             }
-            return String.format(Locale.US, "%.1f", v)
+            return formatDecimal(v, 1)
         }
         return "${conv(ethKml)} / ${conv(gasKml)} $unit"
     }
 
-    fun formatUnitVolume(ccPerCyl: Float, unit: String): String = when (unit) {
-        "L" -> String.format(Locale.US, "%.2f L/cyl", ccPerCyl / 1000.0)
-        "cu-in" -> String.format(Locale.US, "%.1f cu-in/cyl", ccPerCyl * 0.0610237)
-        else -> String.format(Locale.US, "%.1f cm³/cyl", ccPerCyl)
+    fun formatUnitVolume(ccPerCyl: Float, unit: String, cylUnit: String = "cyl"): String = when (unit) {
+        "L" -> "${formatDecimal(ccPerCyl / 1000.0, 2)} L/$cylUnit"
+        "cu-in" -> "${formatDecimal(ccPerCyl * 0.0610237, 1)} cu-in/$cylUnit"
+        else -> "${formatDecimal(ccPerCyl, 1)} cm³/$cylUnit"
     }
 
     fun formatVolume(liters: Int, unit: String): String = when (unit) {
-        "US gal" -> String.format(Locale.US, "%.1f US gal", liters * 0.264172)
-        "UK gal" -> String.format(Locale.US, "%.1f UK gal", liters * 0.219969)
+        "US gal" -> "${formatDecimal(liters * 0.264172, 1)} US gal"
+        "UK gal" -> "${formatDecimal(liters * 0.219969, 1)} UK gal"
         else -> "$liters L"
     }
 
     fun formatAcceleration(sec0to100: Double, speedUnit: String): String = when (speedUnit) {
-        "mph" -> String.format(Locale.US, "%.1f s", sec0to100 * 0.946)
-        else -> String.format(Locale.US, "%.1f s", sec0to100)
+        "mph" -> "${formatDecimal(sec0to100 * 0.946, 1)} s"
+        else -> "${formatDecimal(sec0to100, 1)} s"
     }
 }

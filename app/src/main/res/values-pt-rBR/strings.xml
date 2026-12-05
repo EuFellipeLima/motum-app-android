@@ -34,6 +34,7 @@
     <string name="unit_displacement">Cilindrada</string>
     <string name="unit_economy">Economia de Combustível</string>
     <string name="unit_volume">Volume</string>
+    <string name="unit_cyl_short">cil</string>
 
     <string name="unit_modal_title">Unidade de %s</string>
     <string name="unit_default_format">Padrão (%s)</string>

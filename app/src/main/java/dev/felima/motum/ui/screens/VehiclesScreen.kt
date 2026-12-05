@@ -541,10 +541,11 @@ fun TechSpecsView(
                                 else -> translatedLayout
                             }
 
+                            val cylShort = stringResource(id = R.string.unit_cyl_short)
                             val totalValves = if (eng.valves_per_cylinder != null && engCylinders > 0) {
                                 "${eng.valves_per_cylinder * engCylinders}V"
                             } else {
-                                eng.valves_per_cylinder?.let { "${it}v/cyl" } ?: ""
+                                eng.valves_per_cylinder?.let { "${it}v/$cylShort" } ?: ""
                             }
                             val trainStr = eng.valvetrain?.let { context.getStringFromJsonKey(it) } ?: ""
                             val suffix = listOf(totalValves, trainStr).filter { it.isNotBlank() }.joinToString(" ")
@@ -560,7 +561,7 @@ fun TechSpecsView(
                             if (unitVolume > 0f) {
                                 SpecRow(
                                     label = stringResource(id = R.string.spec_unit_volume),
-                                    value = UnitConverter.formatUnitVolume(unitVolume, units.displacement)
+                                    value = UnitConverter.formatUnitVolume(unitVolume, units.displacement, cylShort)
                                 )
                             }
 
@@ -572,7 +573,7 @@ fun TechSpecsView(
                             }
 
                             eng.compression_ratio?.let {
-                                SpecRow(label = stringResource(id = R.string.spec_compression), value = "$it:1")
+                                SpecRow(label = stringResource(id = R.string.spec_compression), value = "${UnitConverter.formatDecimal(it, minFractionDigits = 1, maxFractionDigits = 1)}:1")
                             }
                             eng.camshaft_drive?.let {
                                 SpecRow(label = stringResource(id = R.string.spec_camshaft_drive), value = context.getStringFromJsonKey(it))
@@ -825,13 +826,22 @@ fun TechSpecsView(
                         item {
                             SpecCard(title = stringResource(id = R.string.card_offroad)) {
                                 off.approach_angle_deg?.let {
-                                    SpecRow(label = stringResource(id = R.string.spec_approach_angle), value = String.format(Locale.US, "%.1f°", it))
+                                    SpecRow(
+                                        label = stringResource(id = R.string.spec_approach_angle),
+                                        value = "${UnitConverter.formatDecimal(it, 1)}°"
+                                    )
                                 }
                                 off.breakover_angle_deg?.let {
-                                    SpecRow(label = stringResource(id = R.string.spec_breakover_angle), value = String.format(Locale.US, "%.1f°", it))
+                                    SpecRow(
+                                        label = stringResource(id = R.string.spec_breakover_angle),
+                                        value = "${UnitConverter.formatDecimal(it, 1)}°"
+                                    )
                                 }
                                 off.departure_angle_deg?.let {
-                                    SpecRow(label = stringResource(id = R.string.spec_departure_angle), value = String.format(Locale.US, "%.1f°", it))
+                                    SpecRow(
+                                        label = stringResource(id = R.string.spec_departure_angle),
+                                        value = "${UnitConverter.formatDecimal(it, 1)}°"
+                                    )
                                 }
                             }
                         }

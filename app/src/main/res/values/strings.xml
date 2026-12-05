@@ -34,6 +34,7 @@
     <string name="unit_displacement">Displacement</string>
     <string name="unit_economy">Fuel Economy</string>
     <string name="unit_volume">Volume</string>
+    <string name="unit_cyl_short">cyl</string>
 
     <string name="unit_modal_title">%s Unit</string>
     <string name="unit_default_format">Default (%s)</string>
