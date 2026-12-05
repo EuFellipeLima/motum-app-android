@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -33,6 +34,7 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -40,7 +42,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.OpenInNew
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.outlined.BrokenImage
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
@@ -61,6 +62,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.isSpecified
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
@@ -68,7 +70,12 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.LinkAnnotation
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextLinkStyles
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.lerp
@@ -79,7 +86,9 @@ import coil3.compose.SubcomposeAsyncImage
 import coil3.compose.SubcomposeAsyncImageContent
 import dev.felima.motum.R
 import dev.felima.motum.ui.theme.MotumTheme
+import kotlinx.coroutines.delay
 import kotlin.math.abs
+import kotlin.time.Duration.Companion.milliseconds
 
 data class VehiclePhotoItem(
     val url: String,
@@ -111,7 +120,6 @@ fun SkeletonBox(modifier: Modifier = Modifier) {
     )
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun VehiclePhotoCarousel(
     photos: List<VehiclePhotoItem>,
@@ -229,9 +237,9 @@ private fun VehiclePhotoViewer(
 
         LaunchedEffect(closingByButton) {
             if (closingByButton) {
-                kotlinx.coroutines.delay(220)
+                delay(220.milliseconds)
                 visible = false
-                kotlinx.coroutines.delay(180)
+                delay(180.milliseconds)
                 onDismiss()
             }
         }
@@ -273,8 +281,9 @@ private fun VehiclePhotoViewer(
             val animatedCornerRadius = lerp(0.dp, 28.dp, cornerFactor)
             val mediaShape = RoundedCornerShape(animatedCornerRadius)
 
-            val backdropAlpha = (0.94f * (1f - maxOf(dragRatio, closingFraction) * 0.65f)).coerceIn(0.2f, 0.94f)
-            val imageScale = (1f - maxOf(dragRatio, closingFraction) * 0.16f).coerceIn(0.84f, 1f)
+            val backdropAlpha = (0.94f * (1f - cornerFactor * 0.65f)).coerceIn(0.2f, 0.94f)
+            val imageScale = (1f - cornerFactor * 0.16f).coerceIn(0.84f, 1f)
+            val chromeAlpha = (1f - cornerFactor * 1.4f).coerceIn(0f, 1f)
 
             val closeInteractionSource = remember { MutableInteractionSource() }
             val isClosePressed by closeInteractionSource.collectIsPressedAsState()
@@ -295,6 +304,199 @@ private fun VehiclePhotoViewer(
                         onClick = {}
                     )
             ) {
+                Column(modifier = Modifier.fillMaxSize()) {
+                    Box(
+                        contentAlignment = Alignment.Center,
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxWidth()
+                            .statusBarsPadding()
+                            .padding(horizontal = 8.dp, vertical = 12.dp)
+                            .graphicsLayer {
+                                translationY = currentOffsetY
+                                scaleX = imageScale
+                                scaleY = imageScale
+                            }
+                            .pointerInput(Unit) {
+                                detectVerticalDragGestures(
+                                    onDragStart = {
+                                        axisLocked = false
+                                        horizontalGesture = false
+                                        if (!pagerState.isScrollInProgress) {
+                                            rawOffsetY = 0f
+                                        }
+                                    },
+                                    onDragEnd = {
+                                        val shouldDismiss = isDragging && abs(rawOffsetY) > dismissThresholdPx
+                                        isDragging = false
+                                        axisLocked = false
+                                        horizontalGesture = false
+                                        rawOffsetY = 0f
+                                        if (shouldDismiss) triggerDragDismiss()
+                                    },
+                                    onDragCancel = {
+                                        isDragging = false
+                                        axisLocked = false
+                                        horizontalGesture = false
+                                        rawOffsetY = 0f
+                                    },
+                                    onVerticalDrag = { change, dragAmount ->
+                                        if (horizontalGesture || pagerState.isScrollInProgress) {
+                                            return@detectVerticalDragGestures
+                                        }
+                                        val dx = abs(change.position.x - change.previousPosition.x)
+                                        val dy = abs(change.position.y - change.previousPosition.y)
+                                        if (!axisLocked && (dx > 2f || dy > 2f)) {
+                                            axisLocked = true
+                                            if (dx > dy * 1.3f) {
+                                                horizontalGesture = true
+                                                return@detectVerticalDragGestures
+                                            }
+                                            isDragging = true
+                                        }
+                                        if (isDragging) {
+                                            change.consume()
+                                            rawOffsetY += dragAmount
+                                        }
+                                    }
+                                )
+                            }
+                    ) {
+                        HorizontalPager(
+                            state = pagerState,
+                            userScrollEnabled = !isDragging,
+                            modifier = Modifier.fillMaxSize()
+                        ) { pageIndex ->
+                            val pagePhoto = photos[pageIndex]
+                            SubcomposeAsyncImage(
+                                model = pagePhoto.url,
+                                contentDescription = pagePhoto.angle,
+                                contentScale = ContentScale.Fit,
+                                modifier = Modifier.fillMaxSize()
+                            ) {
+                                val state by painter.state.collectAsState()
+                                if (state is AsyncImagePainter.State.Loading) {
+                                    SkeletonBox(
+                                        modifier = Modifier
+                                            .wrapContentSize(Alignment.Center)
+                                            .fillMaxWidth()
+                                            .height(240.dp)
+                                            .clip(mediaShape)
+                                    )
+                                } else {
+                                    val intrinsicSize = painter.intrinsicSize
+                                    val hasIntrinsicSize =
+                                        intrinsicSize.isSpecified &&
+                                                intrinsicSize.width > 0f &&
+                                                intrinsicSize.height > 0f
+
+                                    val imageModifier = if (hasIntrinsicSize) {
+                                        Modifier
+                                            .wrapContentSize(Alignment.Center)
+                                            .aspectRatio(intrinsicSize.width / intrinsicSize.height)
+                                            .clip(mediaShape)
+                                    } else {
+                                        Modifier
+                                            .wrapContentSize(Alignment.Center)
+                                            .fillMaxWidth()
+                                            .clip(mediaShape)
+                                    }
+
+                                    SubcomposeAsyncImageContent(
+                                        modifier = imageModifier,
+                                        contentScale = if (hasIntrinsicSize) ContentScale.Crop else ContentScale.Fit
+                                    )
+                                }
+                            }
+                        }
+                    }
+
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .graphicsLayer { alpha = chromeAlpha }
+                            .background(Color.Black.copy(alpha = 0.72f))
+                            .navigationBarsPadding()
+                            .padding(horizontal = 16.dp, vertical = 12.dp)
+                    ) {
+                        val fullCredit = stringResource(
+                            id = R.string.photo_viewer_credit,
+                            activePhoto.author,
+                            activePhoto.license
+                        )
+                        val linkColor = MaterialTheme.colorScheme.primaryContainer
+                        val creditAnnotated = remember(
+                            fullCredit,
+                            activePhoto.license,
+                            activePhoto.licenseUrl,
+                            linkColor
+                        ) {
+                            buildAnnotatedString {
+                                append(fullCredit)
+                                activePhoto.licenseUrl?.let { url ->
+                                    val start = fullCredit.indexOf(activePhoto.license)
+                                    if (start >= 0) {
+                                        addLink(
+                                            url = LinkAnnotation.Url(
+                                                url = url,
+                                                styles = TextLinkStyles(
+                                                    style = SpanStyle(
+                                                        color = linkColor,
+                                                        textDecoration = TextDecoration.Underline
+                                                    )
+                                                )
+                                            ),
+                                            start = start,
+                                            end = start + activePhoto.license.length
+                                        )
+                                    }
+                                }
+                            }
+                        }
+
+                        Text(
+                            text = creditAnnotated,
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = Color.White
+                        )
+
+                        if (activePhoto.isConverted) {
+                            Spacer(modifier = Modifier.height(2.dp))
+                            Text(
+                                text = stringResource(id = R.string.photo_viewer_converted_notice),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = Color.White.copy(alpha = 0.85f)
+                            )
+                        }
+
+                        activePhoto.sourceUrl?.let { source ->
+                            Spacer(modifier = Modifier.height(4.dp))
+                            TextButton(
+                                onClick = { uriHandler.openUri(source) },
+                                contentPadding = PaddingValues(horizontal = 0.dp, vertical = 4.dp)
+                            ) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.AutoMirrored.Outlined.OpenInNew,
+                                        contentDescription = null,
+                                        tint = MaterialTheme.colorScheme.primaryContainer,
+                                        modifier = Modifier.size(16.dp)
+                                    )
+                                    Text(
+                                        text = stringResource(id = R.string.photo_viewer_original_link),
+                                        color = MaterialTheme.colorScheme.primaryContainer,
+                                        fontWeight = FontWeight.Medium
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+
                 FilledTonalIconButton(
                     onClick = triggerButtonDismiss,
                     interactionSource = closeInteractionSource,
@@ -308,155 +510,13 @@ private fun VehiclePhotoViewer(
                         .statusBarsPadding()
                         .padding(16.dp)
                         .size(56.dp)
+                        .graphicsLayer { alpha = chromeAlpha }
                 ) {
                     Icon(
                         imageVector = Icons.Default.Close,
                         contentDescription = stringResource(id = R.string.cd_photo_viewer_close),
                         modifier = Modifier.size(26.dp)
                     )
-                }
-
-                Box(
-                    contentAlignment = Alignment.Center,
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(horizontal = 8.dp, vertical = 84.dp)
-                        .graphicsLayer {
-                            translationY = currentOffsetY
-                            scaleX = imageScale
-                            scaleY = imageScale
-                        }
-                        .pointerInput(Unit) {
-                            detectVerticalDragGestures(
-                                onDragStart = {
-                                    axisLocked = false
-                                    horizontalGesture = false
-                                    if (!pagerState.isScrollInProgress) {
-                                        rawOffsetY = 0f
-                                    }
-                                },
-                                onDragEnd = {
-                                    val shouldDismiss = isDragging && abs(rawOffsetY) > dismissThresholdPx
-                                    isDragging = false
-                                    axisLocked = false
-                                    horizontalGesture = false
-                                    rawOffsetY = 0f
-                                    if (shouldDismiss) triggerDragDismiss()
-                                },
-                                onDragCancel = {
-                                    isDragging = false
-                                    axisLocked = false
-                                    horizontalGesture = false
-                                    rawOffsetY = 0f
-                                },
-                                onVerticalDrag = { change, dragAmount ->
-                                    if (horizontalGesture || pagerState.isScrollInProgress) {
-                                        return@detectVerticalDragGestures
-                                    }
-                                    val dx = abs(change.position.x - change.previousPosition.x)
-                                    val dy = abs(change.position.y - change.previousPosition.y)
-                                    if (!axisLocked && (dx > 2f || dy > 2f)) {
-                                        axisLocked = true
-                                        if (dx > dy * 1.3f) {
-                                            horizontalGesture = true
-                                            return@detectVerticalDragGestures
-                                        }
-                                        isDragging = true
-                                    }
-                                    if (isDragging) {
-                                        change.consume()
-                                        rawOffsetY += dragAmount
-                                    }
-                                }
-                            )
-                        }
-                ) {
-                    HorizontalPager(
-                        state = pagerState,
-                        userScrollEnabled = !isDragging,
-                        modifier = Modifier.fillMaxSize()
-                    ) { pageIndex ->
-                        val pagePhoto = photos[pageIndex]
-                        Box(
-                            contentAlignment = Alignment.Center,
-                            modifier = Modifier.fillMaxSize()
-                        ) {
-                            SubcomposeAsyncImage(
-                                model = pagePhoto.url,
-                                contentDescription = pagePhoto.angle,
-                                contentScale = ContentScale.Fit,
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clip(mediaShape)
-                            ) {
-                                val state by painter.state.collectAsState()
-                                if (state is AsyncImagePainter.State.Loading) {
-                                    SkeletonBox(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .height(240.dp)
-                                            .clip(mediaShape)
-                                    )
-                                } else {
-                                    SubcomposeAsyncImageContent()
-                                }
-                            }
-                        }
-                    }
-                }
-
-                Column(
-                    modifier = Modifier
-                        .align(Alignment.BottomCenter)
-                        .fillMaxWidth()
-                        .background(Color.Black.copy(alpha = 0.72f))
-                        .navigationBarsPadding()
-                        .padding(horizontal = 16.dp, vertical = 12.dp)
-                ) {
-                    Text(
-                        text = stringResource(
-                            id = R.string.photo_viewer_credit,
-                            activePhoto.author,
-                            activePhoto.license
-                        ),
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.Bold,
-                        color = Color.White
-                    )
-
-                    if (activePhoto.isConverted) {
-                        Spacer(modifier = Modifier.height(2.dp))
-                        Text(
-                            text = stringResource(id = R.string.photo_viewer_converted_notice),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = Color.White.copy(alpha = 0.85f)
-                        )
-                    }
-
-                    activePhoto.sourceUrl?.let { source ->
-                        Spacer(modifier = Modifier.height(4.dp))
-                        TextButton(
-                            onClick = { uriHandler.openUri(source) },
-                            modifier = Modifier.padding(start = 0.dp)
-                        ) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(6.dp)
-                            ) {
-                                Icon(
-                                    imageVector = Icons.AutoMirrored.Outlined.OpenInNew,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.primaryContainer,
-                                    modifier = Modifier.size(16.dp)
-                                )
-                                Text(
-                                    text = stringResource(id = R.string.photo_viewer_original_link),
-                                    color = MaterialTheme.colorScheme.primaryContainer,
-                                    fontWeight = FontWeight.Medium
-                                )
-                            }
-                        }
-                    }
                 }
             }
         }
@@ -466,25 +526,31 @@ private fun VehiclePhotoViewer(
 @Preview(showBackground = true)
 @Composable
 private fun VehiclePhotoCarouselPreview() {
+    val licenseUrl = "https://creativecommons.org/licenses/by-sa/4.0/"
     val samplePhotos = listOf(
         VehiclePhotoItem(
             url = "https://img.felima.dev/vehicles/audi/audi_a3/audi_a3_8v/full/front_34.webp?v=c889ca26",
             angle = "front_34",
             author = "Damian B Oh",
             license = "CC BY-SA 4.0",
-            sourceUrl = "https://commons.wikimedia.org/"
+            sourceUrl = "https://commons.wikimedia.org/wiki/File:Audi_A3_40_TFSI_8V_FL_Glacier_White_Metallic_(5).jpg",
+            licenseUrl = licenseUrl
         ),
         VehiclePhotoItem(
             url = "https://img.felima.dev/vehicles/audi/audi_a3/audi_a3_8v/full/rear_34.webp?v=4fef6d01",
             angle = "rear_34",
             author = "Damian B Oh",
-            license = "CC BY-SA 4.0"
+            license = "CC BY-SA 4.0",
+            sourceUrl = "https://commons.wikimedia.org/wiki/File:Audi_A3_40_TFSI_8V_FL_Glacier_White_Metallic_(12).jpg",
+            licenseUrl = licenseUrl
         ),
         VehiclePhotoItem(
             url = "https://img.felima.dev/vehicles/audi/audi_a3/audi_a3_8v/full/front.webp?v=2eb85ee0",
             angle = "front",
             author = "Damian B Oh",
-            license = "CC BY-SA 4.0"
+            license = "CC BY-SA 4.0",
+            sourceUrl = "https://commons.wikimedia.org/wiki/File:Audi_A3_40_TFSI_8V_FL_Glacier_White_Metallic_(1).jpg",
+            licenseUrl = licenseUrl
         )
     )
 

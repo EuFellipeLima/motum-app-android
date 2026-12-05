@@ -139,24 +139,32 @@ private fun loadPhotosForGeneration(genId: String): List<VehiclePhotoItem> {
     if (genId != "audi_a3_8v") return emptyList()
 
     val baseUrl = "https://img.felima.dev"
+    val licenseUrl = "https://creativecommons.org/licenses/by-sa/4.0/"
+
     return listOf(
         VehiclePhotoItem(
             url = "$baseUrl/vehicles/audi/audi_a3/audi_a3_8v/full/front_34.webp?v=c889ca26",
             angle = "front_34",
             author = "Damian B Oh",
-            license = "CC BY-SA 4.0"
+            license = "CC BY-SA 4.0",
+            sourceUrl = "https://commons.wikimedia.org/wiki/File:Audi_A3_40_TFSI_8V_FL_Glacier_White_Metallic_(5).jpg",
+            licenseUrl = licenseUrl
         ),
         VehiclePhotoItem(
             url = "$baseUrl/vehicles/audi/audi_a3/audi_a3_8v/full/rear_34.webp?v=4fef6d01",
             angle = "rear_34",
             author = "Damian B Oh",
-            license = "CC BY-SA 4.0"
+            license = "CC BY-SA 4.0",
+            sourceUrl = "https://commons.wikimedia.org/wiki/File:Audi_A3_40_TFSI_8V_FL_Glacier_White_Metallic_(12).jpg",
+            licenseUrl = licenseUrl
         ),
         VehiclePhotoItem(
             url = "$baseUrl/vehicles/audi/audi_a3/audi_a3_8v/full/front.webp?v=2eb85ee0",
             angle = "front",
             author = "Damian B Oh",
-            license = "CC BY-SA 4.0"
+            license = "CC BY-SA 4.0",
+            sourceUrl = "https://commons.wikimedia.org/wiki/File:Audi_A3_40_TFSI_8V_FL_Glacier_White_Metallic_(1).jpg",
+            licenseUrl = licenseUrl
         )
     )
 }
