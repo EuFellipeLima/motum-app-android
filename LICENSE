@@ -1,9 +1,43 @@
-Copyright © 2026 Fellipe Lima (https://github.com/EuFellipeLima)
-
+Copyright (c) 2026 Fellipe Lima (https://github.com/EuFellipeLima)
 All rights reserved.
 
-This software and its source code are proprietary. Permission is hereby granted to view the source code and submit contributions via Pull Requests for the benefit of the project.
+1. Scope and Ownership
+This software, its source code, and its original assets ("Software") are
+proprietary and belong to Fellipe Lima ("Author"). Making this repository
+publicly visible does not grant any open-source license.
 
-COMMERCIAL USE, REDISTRIBUTION, MODIFICATION FOR COMMERCIAL PURPOSES, OR THE SALE OF THIS SOFTWARE OR ITS DERIVATIVES IS STRICTLY PROHIBITED.
+2. Permitted Use
+Permission is granted solely to:
+- View, clone, build, and run the Software locally for personal, educational,
+  or technical evaluation purposes; and
+- Fork this repository on GitHub and modify the Software exclusively to prepare
+  and submit Pull Requests back to the official repository.
 
-The software is provided "as is", without warranty of any kind.
+3. Restrictions
+Without prior written consent from the Author, you may not:
+- Redistribute, publish, sublicense, or make available the Software, compiled
+  binaries (such as APK/AAB builds), or derivative works to third parties,
+  whether commercially or noncommercially (other than maintaining a GitHub fork
+  solely for contributing back to the official repository);
+- Use the Software or any derivative work for commercial purposes or sale; or
+- Remove or alter any copyright notices, branding, or attribution.
+
+4. Contributions
+By submitting a Pull Request or other contribution to this repository, you
+confirm that you have the right to submit it and grant the Author a perpetual,
+worldwide, non-exclusive, royalty-free, irrevocable license to use, modify,
+distribute, and relicense your contribution as part of the Software under any
+terms, including commercial ones.
+
+5. Third-Party Media and Dependencies
+Third-party libraries remain governed by their respective licenses. Screenshots
+in `docs/screenshots/` include third-party vehicle photographs licensed under
+their own terms (such as Creative Commons licenses as credited in the README);
+this license does not apply to those third-party photographs.
+
+6. Disclaimer
+The Software is provided "as is", without warranty of any kind, express or
+implied, including but not limited to the warranties of merchantability,
+fitness for a particular purpose, and noninfringement. In no event shall the
+Author be liable for any claim, damages, or other liability arising from or in
+connection with the Software.
