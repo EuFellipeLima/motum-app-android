@@ -48,9 +48,18 @@
     <string name="update_ready">Ready!</string>
 
     <string name="updater_title_available">Database update available</string>
-    <string name="updater_changelog_vehicles">%d new vehicles added</string>
-    <string name="updater_changelog_engines">%d new engines added</string>
-    <string name="updater_changelog_platforms">%d new platforms added</string>
+    <plurals name="updater_changelog_vehicles">
+        <item quantity="one">%d new vehicle added</item>
+        <item quantity="other">%d new vehicles added</item>
+    </plurals>
+    <plurals name="updater_changelog_engines">
+        <item quantity="one">%d new engine added</item>
+        <item quantity="other">%d new engines added</item>
+    </plurals>
+    <plurals name="updater_changelog_platforms">
+        <item quantity="one">%d new platform added</item>
+        <item quantity="other">%d new platforms added</item>
+    </plurals>
     <string name="updater_changelog_bug_fixes">Bug fixes and performance improvements</string>
     <string name="updater_changelog_view_details">View details</string>
     <string name="updater_changelog_hide_details">Hide details</string>
@@ -86,7 +95,10 @@
     <string name="action_back">Back</string>
     <string name="action_next">Next</string>
 
-    <string name="label_generations">%d generations</string>
+    <plurals name="label_generations">
+        <item quantity="one">%d generation</item>
+        <item quantity="other">%d generations</item>
+    </plurals>
     <string name="label_production">Production: %s</string>
     <string name="label_present">Present</string>
     <string name="label_trim">Trim</string>
@@ -94,7 +106,10 @@
     <string name="label_yes">Yes</string>
     <string name="label_no">No</string>
     <string name="label_doors_short">%dd</string>
-    <string name="label_seats_short">%d seats</string>
+    <plurals name="label_seats_short">
+        <item quantity="one">%d seat</item>
+        <item quantity="other">%d seats</item>
+    </plurals>
 
     <string name="placeholder_image_carousel">Image carousel placeholder</string>
     <string name="msg_no_sources">No sources provided</string>

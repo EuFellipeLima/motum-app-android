@@ -48,9 +48,21 @@
     <string name="update_ready">Pronto!</string>
 
     <string name="updater_title_available">Atualização do banco de dados disponível</string>
-    <string name="updater_changelog_vehicles">%d novos veículos adicionados</string>
-    <string name="updater_changelog_engines">%d novos motores adicionados</string>
-    <string name="updater_changelog_platforms">%d novas plataformas adicionadas</string>
+    <plurals name="updater_changelog_vehicles">
+        <item quantity="one">%d novo veículo adicionado</item>
+        <item quantity="many">%d novos veículos adicionados</item>
+        <item quantity="other">%d novos veículos adicionados</item>
+    </plurals>
+    <plurals name="updater_changelog_engines">
+        <item quantity="one">%d novo motor adicionado</item>
+        <item quantity="many">%d novos motores adicionados</item>
+        <item quantity="other">%d novos motores adicionados</item>
+    </plurals>
+    <plurals name="updater_changelog_platforms">
+        <item quantity="one">%d nova plataforma adicionada</item>
+        <item quantity="many">%d novas plataformas adicionadas</item>
+        <item quantity="other">%d novas plataformas adicionadas</item>
+    </plurals>
     <string name="updater_changelog_bug_fixes">Correções de bugs e melhorias de desempenho</string>
     <string name="updater_changelog_view_details">Ver detalhes</string>
     <string name="updater_changelog_hide_details">Ocultar detalhes</string>
@@ -86,7 +98,11 @@
     <string name="action_back">Voltar</string>
     <string name="action_next">Avançar</string>
 
-    <string name="label_generations">%d gerações</string>
+    <plurals name="label_generations">
+        <item quantity="one">%d geração</item>
+        <item quantity="many">%d gerações</item>
+        <item quantity="other">%d gerações</item>
+    </plurals>
     <string name="label_production">Produção: %s</string>
     <string name="label_present">Presente</string>
     <string name="label_trim">Versão</string>
@@ -94,7 +110,11 @@
     <string name="label_yes">Sim</string>
     <string name="label_no">Não</string>
     <string name="label_doors_short">%dp</string>
-    <string name="label_seats_short">%d lugares</string>
+    <plurals name="label_seats_short">
+        <item quantity="one">%d lugar</item>
+        <item quantity="many">%d lugares</item>
+        <item quantity="other">%d lugares</item>
+    </plurals>
 
     <string name="placeholder_image_carousel">Imagem do veículo</string>
     <string name="msg_no_sources">Nenhuma fonte fornecida</string>

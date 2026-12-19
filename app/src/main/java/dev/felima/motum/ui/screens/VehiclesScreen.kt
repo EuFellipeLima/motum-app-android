@@ -30,6 +30,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -233,7 +234,7 @@ fun ModelsList(brandId: String, models: List<CarModel>, onBackClick: () -> Unit,
                     Row(modifier = Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text(model.name, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-                            Text(stringResource(id = R.string.label_generations, model.genCount), style = MaterialTheme.typography.bodyMedium)
+                            Text(pluralStringResource(id = R.plurals.label_generations, count = model.genCount, model.genCount), style = MaterialTheme.typography.bodyMedium)
                         }
                         Icon(Icons.Default.ChevronRight, stringResource(id = R.string.action_next))
                     }
@@ -719,7 +720,7 @@ fun TechSpecsView(
                         if (selectedTrim.doors != null || selectedTrim.seats != null) {
                             val doorsSeats = listOfNotNull(
                                 selectedTrim.doors?.let { resources.getString(R.string.label_doors_short, it) },
-                                selectedTrim.seats?.let { resources.getString(R.string.label_seats_short, it) }
+                                selectedTrim.seats?.let { resources.getQuantityString(R.plurals.label_seats_short, it, it) }
                             ).joinToString(" · ")
                             SpecRow(label = stringResource(id = R.string.spec_doors_seats), value = doorsSeats)
                         }
