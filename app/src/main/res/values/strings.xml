@@ -43,11 +43,11 @@
     <string name="about_version">Version %s</string>
 
     <!-- Database Updater -->
-    <string name="update_available">Update Available</string>
+    <string name="update_available">Update available</string>
     <string name="update_downloading">Downloading…</string>
     <string name="update_ready">Ready!</string>
 
-    <string name="updater_title_available">Database Update Available</string>
+    <string name="updater_title_available">Database update available</string>
     <string name="updater_changelog_vehicles">%d new vehicles added</string>
     <string name="updater_changelog_engines">%d new engines added</string>
     <string name="updater_changelog_platforms">%d new platforms added</string>
@@ -56,9 +56,9 @@
     <string name="updater_changelog_hide_details">Hide details</string>
     <string name="updater_changelog_loading">Fetching update details…</string>
     <string name="updater_button_dismiss">Not now</string>
-    <string name="updater_button_update">Update Database</string>
+    <string name="updater_button_update">Update</string>
 
-    <string name="updater_status_downloading">Downloading &amp; Installing…</string>
+    <string name="updater_status_downloading">Downloading &amp; installing…</string>
     <string name="updater_status_converting">Converting data…</string>
     <string name="updater_stage_connecting">Connecting to server…</string>
     <string name="updater_stage_downloading">Downloading database…</string>
@@ -66,15 +66,15 @@
     <string name="updater_stage_saving">Saving to database…</string>
     <string name="updater_stage_finishing">Finishing up…</string>
 
-    <string name="updater_title_complete">Update Complete!</string>
+    <string name="updater_title_complete">Update complete!</string>
     <string name="updater_msg_complete">Your offline database is ready to rev.</string>
     <string name="updater_button_complete">Got it</string>
 
-    <string name="updater_title_failed">Update Failed</string>
+    <string name="updater_title_failed">Update failed</string>
     <string name="updater_msg_failed_unknown">An unknown error occurred while downloading the database. Please check your connection and try again.</string>
-    <string name="updater_button_retry">Try Again</string>
+    <string name="updater_button_retry">Try again</string>
 
-    <string name="updater_title_incompatible">App Update Required</string>
+    <string name="updater_title_incompatible">App update required</string>
     <string name="updater_msg_incompatible">A newer database update was found, but your current version of Motum isn\'t compatible with it. Please check if a newer version of Motum is available and update the app.</string>
 
     <!-- Vehicles Screens & General UI -->
@@ -96,9 +96,9 @@
     <string name="label_doors_short">%dd</string>
     <string name="label_seats_short">%d seats</string>
 
-    <string name="placeholder_image_carousel">Image Carousel Placeholder</string>
+    <string name="placeholder_image_carousel">Image carousel placeholder</string>
     <string name="msg_no_sources">No sources provided</string>
-    <string name="error_db_empty">Database is empty. Please update the app.</string>
+    <string name="error_db_empty">The database is empty.\nUpdate to download the data.</string>
     <string name="state_loading">Loading…</string>
 
     <string name="spec_factory_optional">Factory option: %1$s</string>

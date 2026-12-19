@@ -47,7 +47,7 @@
     <string name="update_downloading">Baixando…</string>
     <string name="update_ready">Pronto!</string>
 
-    <string name="updater_title_available">Atualização de Banco de Dados disponível</string>
+    <string name="updater_title_available">Atualização do banco de dados disponível</string>
     <string name="updater_changelog_vehicles">%d novos veículos adicionados</string>
     <string name="updater_changelog_engines">%d novos motores adicionados</string>
     <string name="updater_changelog_platforms">%d novas plataformas adicionadas</string>
@@ -56,9 +56,9 @@
     <string name="updater_changelog_hide_details">Ocultar detalhes</string>
     <string name="updater_changelog_loading">Buscando novidades…</string>
     <string name="updater_button_dismiss">Agora não</string>
-    <string name="updater_button_update">Atualizar Banco de Dados</string>
+    <string name="updater_button_update">Atualizar</string>
 
-    <string name="updater_status_downloading">Baixando e Instalando…</string>
+    <string name="updater_status_downloading">Baixando e instalando…</string>
     <string name="updater_status_converting">Convertendo dados…</string>
     <string name="updater_stage_connecting">Conectando ao servidor…</string>
     <string name="updater_stage_downloading">Baixando banco de dados…</string>
@@ -70,11 +70,11 @@
     <string name="updater_msg_complete">Seu banco de dados offline está pronto para acelerar.</string>
     <string name="updater_button_complete">Entendido</string>
 
-    <string name="updater_title_failed">Falha na Atualização</string>
+    <string name="updater_title_failed">Falha na atualização</string>
     <string name="updater_msg_failed_unknown">Ocorreu um erro desconhecido ao baixar o banco de dados. Verifique sua conexão e tente novamente.</string>
-    <string name="updater_button_retry">Tentar Novamente</string>
+    <string name="updater_button_retry">Tentar novamente</string>
 
-    <string name="updater_title_incompatible">Atualização do App Necessária</string>
+    <string name="updater_title_incompatible">Atualização do app necessária</string>
     <string name="updater_msg_incompatible">Foi encontrada uma atualização do banco de dados, mas sua versão atual do Motum não é compatível com ela. Verifique se há uma versão mais recente do Motum disponível e atualize o app.</string>
 
     <!-- Vehicles Screens & General UI -->
@@ -96,9 +96,9 @@
     <string name="label_doors_short">%dp</string>
     <string name="label_seats_short">%d lugares</string>
 
-    <string name="placeholder_image_carousel">Imagem do Veículo</string>
+    <string name="placeholder_image_carousel">Imagem do veículo</string>
     <string name="msg_no_sources">Nenhuma fonte fornecida</string>
-    <string name="error_db_empty">O banco de dados está vazio. Por favor, atualize o aplicativo.</string>
+    <string name="error_db_empty">O banco de dados está vazio.\nAtualize para baixar os dados.</string>
     <string name="state_loading">Carregando…</string>
 
     <string name="spec_factory_optional">Opcional de fábrica: %1$s</string>
