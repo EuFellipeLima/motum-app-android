@@ -12,6 +12,7 @@
     <img src="https://img.shields.io/badge/Kotlin-Nativo-7F52FF?style=flat-square&logo=kotlin&logoColor=white" alt="Kotlin" />
     <img src="https://img.shields.io/badge/Jetpack%20Compose-Material%203-4285F4?style=flat-square&logo=jetpackcompose&logoColor=white" alt="Jetpack Compose" />
     <img src="https://img.shields.io/badge/Android-12%2B%20(API%2031)-3DDC84?style=flat-square&logo=android&logoColor=black" alt="Android 12+" />
+    <a href="https://github.com/EuFellipeLima/motum-app-android/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/EuFellipeLima/motum-app-android/ci.yml?branch=main&style=flat-square&label=CI" alt="Status do CI" /></a>
   </p>
 
   <p>
