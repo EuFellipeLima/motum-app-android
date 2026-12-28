@@ -144,12 +144,13 @@ fun SettingsScreen(
                 )
             ) {
                 ListItem(
-                    headlineContent = { Text(stringResource(id = R.string.about_title, stringResource(id = R.string.app_name))) },
                     supportingContent = { Text(stringResource(id = R.string.about_version, "0.3.0-alpha")) },
                     leadingContent = { Icon(Icons.Outlined.Info, contentDescription = "Info") },
                     colors = ListItemDefaults.colors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
                     modifier = Modifier.clickable { /* TODO: Open dialog with dev name */ }
-                )
+                ) {
+                    Text(stringResource(id = R.string.about_title, stringResource(id = R.string.app_name)))
+                }
             }
         }
     }
@@ -320,7 +321,6 @@ fun UnitListItem(title: String, currentValue: String, defaultUnit: String, onCli
     }
 
     ListItem(
-        headlineContent = { Text(title) },
         trailingContent = {
             Text(
                 text = displayValue,
@@ -330,7 +330,9 @@ fun UnitListItem(title: String, currentValue: String, defaultUnit: String, onCli
         },
         colors = ListItemDefaults.colors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
         modifier = Modifier.clickable(onClick = onClick)
-    )
+    ) {
+        Text(title)
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -342,7 +344,7 @@ fun GenericUnitModal(
     onOptionSelected: (String) -> Unit,
     onDismiss: () -> Unit
 ) {
-    val sheetState = rememberModalBottomSheetState()
+    val sheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden)
     val scope = rememberCoroutineScope()
 
     ModalBottomSheet(
@@ -371,7 +373,6 @@ fun GenericUnitModal(
                     options.forEachIndexed { index, unit ->
                         val displayLabel = if (index == 0) stringResource(R.string.unit_default_format, unit) else unit
                         ListItem(
-                            headlineContent = { Text(displayLabel) },
                             leadingContent = {
                                 RadioButton(
                                     selected = (currentSelection == unit),
@@ -387,7 +388,9 @@ fun GenericUnitModal(
                                     }
                                 }
                             }
-                        )
+                        ) {
+                            Text(displayLabel)
+                        }
                         if (index < options.lastIndex) {
                             HorizontalDivider(
                                 modifier = Modifier.padding(horizontal = 16.dp),

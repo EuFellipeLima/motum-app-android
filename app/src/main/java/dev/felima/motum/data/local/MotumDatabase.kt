@@ -42,7 +42,7 @@ abstract class MotumDatabase : RoomDatabase() {
                     MotumDatabase::class.java,
                     "motum_database"
                 )
-                    .fallbackToDestructiveMigration() // Temporary solution for alpha phase
+                    .fallbackToDestructiveMigration(dropAllTables = true) // Temporary solution for alpha phase
                     .build()
 
                 INSTANCE = instance
