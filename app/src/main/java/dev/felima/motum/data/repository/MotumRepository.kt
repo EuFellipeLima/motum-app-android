@@ -54,8 +54,8 @@ class MotumRepository(
                 val latestVersion = api.getLatestVersion()
                 val currentVersion = getCurrentLocalVersion()
 
-                when {
-                    latestVersion.schemaVersion > SUPPORTED_SCHEMA_VERSION -> {
+                when (checkSchemaCompatibility(latestVersion.schemaVersion)) {
+                    SchemaCompatibility.NEWER_UNSUPPORTED -> {
                         Log.w(
                             "MotumRepo",
                             "Incompatible newer schema: remote=${latestVersion.schemaVersion}, supported=$SUPPORTED_SCHEMA_VERSION"
@@ -63,7 +63,7 @@ class MotumRepository(
                         UpdateCheckResult.IncompatibleAppRequired(latestVersion)
                     }
 
-                    latestVersion.schemaVersion < SUPPORTED_SCHEMA_VERSION -> {
+                    SchemaCompatibility.OLDER_UNSUPPORTED -> {
                         Log.w(
                             "MotumRepo",
                             "Ignoring older schema: remote=${latestVersion.schemaVersion}, supported=$SUPPORTED_SCHEMA_VERSION"
@@ -71,14 +71,14 @@ class MotumRepository(
                         UpdateCheckResult.UpToDate
                     }
 
-                    latestVersion.versionCode > currentVersion -> {
-                        Log.d("MotumRepo", "Update found: ${latestVersion.versionCode}")
-                        UpdateCheckResult.UpdateAvailable(latestVersion)
-                    }
-
-                    else -> {
-                        Log.d("MotumRepo", "Database is up to date.")
-                        UpdateCheckResult.UpToDate
+                    SchemaCompatibility.COMPATIBLE -> {
+                        if (latestVersion.versionCode > currentVersion) {
+                            Log.d("MotumRepo", "Update found: ${latestVersion.versionCode}")
+                            UpdateCheckResult.UpdateAvailable(latestVersion)
+                        } else {
+                            Log.d("MotumRepo", "Database is up to date.")
+                            UpdateCheckResult.UpToDate
+                        }
                     }
                 }
             } catch (e: Exception) {
@@ -94,7 +94,7 @@ class MotumRepository(
         onStageChange: (Int) -> Unit,
         onError: (String) -> Unit
     ) {
-        if (version.schemaVersion != SUPPORTED_SCHEMA_VERSION) {
+        if (checkSchemaCompatibility(version.schemaVersion) != SchemaCompatibility.COMPATIBLE) {
             onError("Incompatible schema version: ${version.schemaVersion}")
             return
         }
