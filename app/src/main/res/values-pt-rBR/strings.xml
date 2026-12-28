@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- App Identity -->
-    <string name="app_name" translatable="false">Motum</string>
-    <string name="app_title_caps" translatable="false">MOTUM</string>
 
     <!-- Navigation & Tabs -->
     <string name="tab_vehicles">Veículos</string>

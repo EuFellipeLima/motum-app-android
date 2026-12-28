@@ -1,5 +1,6 @@
 package dev.felima.motum.data.repository
 
+import androidx.core.content.edit
 import android.content.Context
 import android.util.Log
 import androidx.room.withTransaction
@@ -231,10 +232,10 @@ class MotumRepository(
 
     private fun saveLocalVersion(version: Long, schemaVersion: Int) {
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-        prefs.edit()
-            .putLong(KEY_DB_VERSION, version)
-            .putInt(KEY_DB_SCHEMA_VERSION, schemaVersion)
-            .apply()
+        prefs.edit {
+            putLong(KEY_DB_VERSION, version)
+            putInt(KEY_DB_SCHEMA_VERSION, schemaVersion)
+        }
     }
 
     suspend fun getGenerationById(id: String): GenerationEntity? {

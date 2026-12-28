@@ -1,5 +1,6 @@
 package dev.felima.motum.ui.screens
 
+import androidx.core.content.edit
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -165,7 +166,7 @@ fun SettingsScreen(
             options = listOf("bar", "kPa", "psi"),
             onOptionSelected = {
                 pressureUnit = it
-                prefs.edit().putString("pressure_unit", it).apply()
+                prefs.edit { putString("pressure_unit", it) }
             },
             onDismiss = { showPressureSheet = false },
         )
@@ -179,7 +180,7 @@ fun SettingsScreen(
             options = listOf("cv", "hp", "kW"),
             onOptionSelected = {
                 powerUnit = it
-                prefs.edit().putString("power_unit", it).apply()
+                prefs.edit { putString("power_unit", it) }
             },
             onDismiss = { showPowerSheet = false },
         )
@@ -193,7 +194,7 @@ fun SettingsScreen(
             options = listOf("kgfm", "Nm", "lb-ft"),
             onOptionSelected = {
                 torqueUnit = it
-                prefs.edit().putString("torque_unit", it).apply()
+                prefs.edit { putString("torque_unit", it) }
             },
             onDismiss = { showTorqueSheet = false },
         )
@@ -207,7 +208,7 @@ fun SettingsScreen(
             options = listOf("km/h", "mph"),
             onOptionSelected = {
                 speedUnit = it
-                prefs.edit().putString("speed_unit", it).apply()
+                prefs.edit { putString("speed_unit", it) }
             },
             onDismiss = { showSpeedSheet = false },
         )
@@ -221,7 +222,7 @@ fun SettingsScreen(
             options = listOf("°C", "°F"),
             onOptionSelected = {
                 tempUnit = it
-                prefs.edit().putString("temp_unit", it).apply()
+                prefs.edit { putString("temp_unit", it) }
             },
             onDismiss = { showTempSheet = false },
         )
@@ -235,7 +236,7 @@ fun SettingsScreen(
             options = listOf("kg", "lbs"),
             onOptionSelected = {
                 weightUnit = it
-                prefs.edit().putString("weight_unit", it).apply()
+                prefs.edit { putString("weight_unit", it) }
             },
             onDismiss = { showWeightSheet = false },
         )
@@ -249,7 +250,7 @@ fun SettingsScreen(
             options = listOf("km", "mi"),
             onOptionSelected = {
                 distanceUnit = it
-                prefs.edit().putString("distance_unit", it).apply()
+                prefs.edit { putString("distance_unit", it) }
             },
             onDismiss = { showDistanceSheet = false },
         )
@@ -263,7 +264,7 @@ fun SettingsScreen(
             options = listOf("mm", "cm", "m", "in", "ft"),
             onOptionSelected = {
                 dimensionsUnit = it
-                prefs.edit().putString("dimensions_unit", it).apply()
+                prefs.edit { putString("dimensions_unit", it) }
             },
             onDismiss = { showDimensionsSheet = false },
         )
@@ -276,7 +277,7 @@ fun SettingsScreen(
             options = listOf("cm³", "L", "cu-in"),
             onOptionSelected = {
                 displacementUnit = it
-                prefs.edit().putString("displacement_unit", it).apply()
+                prefs.edit { putString("displacement_unit", it) }
             },
             onDismiss = { showDisplacementSheet = false },
         )
@@ -290,7 +291,7 @@ fun SettingsScreen(
             options = listOf("km/l", "L/100km", "mpg (US)", "mpg (UK)"),
             onOptionSelected = {
                 economyUnit = it
-                prefs.edit().putString("economy_unit", it).apply()
+                prefs.edit { putString("economy_unit", it) }
             },
             onDismiss = { showEconomySheet = false },
         )
@@ -303,7 +304,7 @@ fun SettingsScreen(
             options = listOf("L", "US gal", "UK gal"),
             onOptionSelected = {
                 volumeUnit = it
-                prefs.edit().putString("volume_unit", it).apply()
+                prefs.edit { putString("volume_unit", it) }
             },
             onDismiss = { showVolumeSheet = false },
         )

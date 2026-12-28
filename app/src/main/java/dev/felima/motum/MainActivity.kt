@@ -1,5 +1,6 @@
 package dev.felima.motum
 
+import androidx.core.content.edit
 import android.content.Context
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -95,7 +96,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             val prefs = getSharedPreferences("motum_prefs", Context.MODE_PRIVATE)
 
-            var themePref by remember { mutableStateOf(prefs.getInt("selected_theme", 0))  }
+            var themePref by remember { mutableIntStateOf(prefs.getInt("selected_theme", 0))  }
             var currentTab by rememberSaveable { mutableIntStateOf(0) }
 
             val isSystemDark = isSystemInDarkTheme()
@@ -116,7 +117,7 @@ class MainActivity : ComponentActivity() {
                          onTabChange = { currentTab = it},
                          onThemeChange = { newTheme ->
                             themePref = newTheme
-                            prefs.edit().putInt("selected_theme", newTheme).apply()
+                            prefs.edit { putInt("selected_theme", newTheme) }
                          },
                          viewModel = viewModel,
                          vehiclesViewModel = vehiclesViewModel
