@@ -6,6 +6,7 @@ import dev.felima.motum.data.local.entities.EngineEntity
 import dev.felima.motum.data.local.entities.GenerationEntity
 import dev.felima.motum.data.local.entities.PlatformEntity
 import dev.felima.motum.data.local.entities.TrimEntity
+import dev.felima.motum.data.repository.MediaManifestRepository
 import dev.felima.motum.data.repository.MotumRepository
 import dev.felima.motum.ui.components.VehiclePhotoItem
 import dev.felima.motum.ui.screens.Brand
@@ -15,7 +16,10 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
-class VehiclesViewModel(private val repository: MotumRepository) : ViewModel() {
+class VehiclesViewModel(
+    private val repository: MotumRepository,
+    private val mediaManifestRepository: MediaManifestRepository
+) : ViewModel() {
     private val _brands = MutableStateFlow<List<Brand>>(emptyList())
     val brands: StateFlow<List<Brand>> = _brands.asStateFlow()
 
@@ -95,7 +99,7 @@ class VehiclesViewModel(private val repository: MotumRepository) : ViewModel() {
 
             val generation = repository.getGenerationById(genId)
             _currentGeneration.value = generation
-            _vehiclePhotos.value = loadPhotosForGeneration(genId)
+            _vehiclePhotos.value = mediaManifestRepository.getPhotosForGeneration(genId)
 
             if (generation != null) {
                 val platform = repository.getPlatformById(generation.platform_id)
@@ -133,38 +137,4 @@ class VehiclesViewModel(private val repository: MotumRepository) : ViewModel() {
             _currentEngine.value = engineId?.let { repository.getEngineById(it) }
         }
     }
-}
-
-private fun loadPhotosForGeneration(genId: String): List<VehiclePhotoItem> {
-    if (genId != "audi_a3_8v") return emptyList()
-
-    val baseUrl = "https://img.felima.dev"
-    val licenseUrl = "https://creativecommons.org/licenses/by-sa/4.0/"
-
-    return listOf(
-        VehiclePhotoItem(
-            url = "$baseUrl/vehicles/audi/audi_a3/audi_a3_8v/full/front_34.webp?v=c889ca26",
-            angle = "front_34",
-            author = "Damian B Oh",
-            license = "CC BY-SA 4.0",
-            sourceUrl = "https://commons.wikimedia.org/wiki/File:Audi_A3_40_TFSI_8V_FL_Glacier_White_Metallic_(5).jpg",
-            licenseUrl = licenseUrl
-        ),
-        VehiclePhotoItem(
-            url = "$baseUrl/vehicles/audi/audi_a3/audi_a3_8v/full/rear_34.webp?v=4fef6d01",
-            angle = "rear_34",
-            author = "Damian B Oh",
-            license = "CC BY-SA 4.0",
-            sourceUrl = "https://commons.wikimedia.org/wiki/File:Audi_A3_40_TFSI_8V_FL_Glacier_White_Metallic_(12).jpg",
-            licenseUrl = licenseUrl
-        ),
-        VehiclePhotoItem(
-            url = "$baseUrl/vehicles/audi/audi_a3/audi_a3_8v/full/front.webp?v=2eb85ee0",
-            angle = "front",
-            author = "Damian B Oh",
-            license = "CC BY-SA 4.0",
-            sourceUrl = "https://commons.wikimedia.org/wiki/File:Audi_A3_40_TFSI_8V_FL_Glacier_White_Metallic_(1).jpg",
-            licenseUrl = licenseUrl
-        )
-    )
 }

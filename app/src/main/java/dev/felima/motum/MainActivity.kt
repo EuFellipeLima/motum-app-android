@@ -73,6 +73,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.felima.motum.data.local.MotumDatabase
 import dev.felima.motum.data.remote.MotumNetwork
+import dev.felima.motum.data.repository.MediaManifestRepository
 import dev.felima.motum.data.repository.MotumRepository
 import dev.felima.motum.ui.components.UpdateModal
 import dev.felima.motum.ui.theme.MotumTheme
@@ -86,15 +87,19 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
 
         val database = MotumDatabase.getDatabase(this)
+        val mediaManifestRepository = MediaManifestRepository(
+            context = this,
+            moshi = MotumNetwork.moshi
+        )
         val repository = MotumRepository(
             api = MotumNetwork.api,
             database = database,
-            context = this
+            context = this,
+            mediaManifestRepository = mediaManifestRepository
         )
 
         val viewModel = MotumViewModel(repository)
-
-        val vehiclesViewModel = VehiclesViewModel(repository)
+        val vehiclesViewModel = VehiclesViewModel(repository, mediaManifestRepository)
 
         setContent {
             val prefs = getSharedPreferences("motum_prefs", Context.MODE_PRIVATE)

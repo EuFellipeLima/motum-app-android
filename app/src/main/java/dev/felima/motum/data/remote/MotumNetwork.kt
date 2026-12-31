@@ -7,7 +7,7 @@ import retrofit2.converter.moshi.MoshiConverterFactory
 object MotumNetwork {
     private const val BASE_URL = "https://raw.githubusercontent.com/"
 
-    private val moshi = Moshi.Builder().build()
+    val moshi = Moshi.Builder().build()
 
     private val retrofit = Retrofit.Builder()
         .baseUrl(BASE_URL)

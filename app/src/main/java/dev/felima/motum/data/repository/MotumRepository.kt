@@ -4,7 +4,6 @@ import androidx.core.content.edit
 import android.content.Context
 import android.util.Log
 import androidx.room.withTransaction
-import com.squareup.moshi.Moshi
 import dev.felima.motum.R
 import dev.felima.motum.data.local.MotumDatabase
 import dev.felima.motum.data.local.dao.ModelGroup
@@ -13,6 +12,7 @@ import dev.felima.motum.data.local.entities.GenerationEntity
 import dev.felima.motum.data.local.entities.PlatformEntity
 import dev.felima.motum.data.local.entities.TrimEntity
 import dev.felima.motum.data.remote.MotumApiService
+import dev.felima.motum.data.remote.MotumNetwork
 import dev.felima.motum.data.remote.dto.EngineDto
 import dev.felima.motum.data.remote.dto.GenerationDto
 import dev.felima.motum.data.remote.dto.PlatformDto
@@ -37,7 +37,8 @@ sealed interface UpdateCheckResult {
 class MotumRepository(
     private val api: MotumApiService,
     private val database: MotumDatabase,
-    private val context: Context
+    private val context: Context,
+    private val mediaManifestRepository: MediaManifestRepository
 ) {
     companion object {
         const val SUPPORTED_SCHEMA_VERSION = 2
@@ -46,7 +47,7 @@ class MotumRepository(
         private const val KEY_DB_SCHEMA_VERSION = "db_schema_version"
     }
 
-    private val moshi = Moshi.Builder().build()
+    private val moshi = MotumNetwork.moshi
 
     suspend fun checkAvailability(): UpdateCheckResult {
         return withContext(Dispatchers.IO) {
@@ -145,14 +146,21 @@ class MotumRepository(
                 val engineAdapter = moshi.adapter(EngineDto::class.java)
                 val platformAdapter = moshi.adapter(PlatformDto::class.java)
 
+                var mediaManifestJson: String? = null
+
                 ZipInputStream(FileInputStream(zipFile)).use { zis ->
                     var zipEntry = zis.nextEntry
                     while (zipEntry != null) {
-                        val path = zipEntry.name.replace("\\", "/")
+                        val path = zipEntry.name.replace("\\", "/").trimStart('/')
                         if (!zipEntry.isDirectory && path.endsWith(".json") && !path.isInDir("templates")) {
                             val jsonString = String(zis.readBytes(), Charsets.UTF_8)
                             try {
                                 when {
+                                    path == "manifest.json" ||
+                                            (path.endsWith("/manifest.json") && path.count { it == '/' } == 1) -> {
+                                        mediaManifestJson = jsonString
+                                    }
+
                                     path.isInDir("vehicles") && path.contains("/trims/") -> {
                                         trimAdapter.fromJson(jsonString)?.let { trims.add(it.toEntity()) }
                                     }
@@ -197,6 +205,13 @@ class MotumRepository(
                     database.generationDao().insertGenerations(generations)
                     database.engineDao().insertEngines(engines)
                     database.trimDao().insertTrims(trims)
+                }
+
+                mediaManifestJson?.let { manifestJson ->
+                    val saved = mediaManifestRepository.saveManifestJson(manifestJson)
+                    if (!saved) {
+                        Log.w("MotumRepo", "Media manifest in archive was invalid or unsupported; keeping previous manifest.")
+                    }
                 }
 
                 saveLocalVersion(version.versionCode, version.schemaVersion)
