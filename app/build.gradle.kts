@@ -1,8 +1,20 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.ksp)
 }
+
+val signingProps = Properties().apply {
+    val propsFile = rootProject.file("keystore.properties")
+    if (propsFile.exists()) {
+        propsFile.inputStream().use(::load)
+    }
+}
+
+fun signingProp(name: String): String? =
+    providers.gradleProperty(name).orNull ?: signingProps.getProperty(name)
 
 android {
     namespace = "dev.felima.motum"
@@ -22,13 +34,41 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    signingConfigs {
+        create("play") {
+            val storePath = signingProp("PLAY_STORE_FILE")
+            if (!storePath.isNullOrBlank()) {
+                storeFile = file(storePath)
+                storePassword = signingProp("PLAY_STORE_PASSWORD")
+                keyAlias = signingProp("PLAY_KEY_ALIAS")
+                keyPassword = signingProp("PLAY_KEY_PASSWORD")
+            }
+        }
+        create("github") {
+            val storePath = signingProp("GITHUB_STORE_FILE")
+            if (!storePath.isNullOrBlank()) {
+                storeFile = file(storePath)
+                storePassword = signingProp("GITHUB_STORE_PASSWORD")
+                keyAlias = signingProp("GITHUB_KEY_ALIAS")
+                keyPassword = signingProp("GITHUB_KEY_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
-        release {
-            isMinifyEnabled = false
+        getByName("release") {
+            isMinifyEnabled = true
+            isShrinkResources = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
+            signingConfig = signingConfigs.getByName("play").takeIf { it.storeFile != null }
+        }
+        create("githubRelease") {
+            initWith(getByName("release"))
+            matchingFallbacks += listOf("release")
+            signingConfig = signingConfigs.getByName("github").takeIf { it.storeFile != null }
         }
     }
     compileOptions {
