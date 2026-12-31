@@ -7,6 +7,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.togetherWith
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -317,7 +318,7 @@ fun UpdateDownloadingContent(progress: Float, currentStage: String) {
 
     val animatedProgress by animateFloatAsState(
         targetValue = progress,
-        animationSpec = MaterialTheme.motionScheme.slowEffectsSpec(),
+        animationSpec = tween(durationMillis = 1000),
         label = "ProgressAnimation"
     )
     LinearWavyProgressIndicator(
