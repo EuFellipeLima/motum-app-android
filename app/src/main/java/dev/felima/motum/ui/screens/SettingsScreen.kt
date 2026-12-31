@@ -18,7 +18,6 @@ import dev.felima.motum.R
 import dev.felima.motum.utils.getUnitPrefs
 import kotlinx.coroutines.launch
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(
     currentTheme: Int,
