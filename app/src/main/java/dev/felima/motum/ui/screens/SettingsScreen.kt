@@ -15,6 +15,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import dev.felima.motum.R
+import dev.felima.motum.BuildConfig
 import dev.felima.motum.utils.getUnitPrefs
 import kotlinx.coroutines.launch
 
@@ -144,7 +145,7 @@ fun SettingsScreen(
                 )
             ) {
                 ListItem(
-                    supportingContent = { Text(stringResource(id = R.string.about_version, "0.3.0-alpha")) },
+                    supportingContent = { Text(stringResource(id = R.string.about_version, BuildConfig.VERSION_NAME)) },
                     leadingContent = { Icon(Icons.Outlined.Info, contentDescription = "Info") },
                     colors = ListItemDefaults.colors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
                     modifier = Modifier.clickable { /* TODO: Open dialog with dev name */ }
