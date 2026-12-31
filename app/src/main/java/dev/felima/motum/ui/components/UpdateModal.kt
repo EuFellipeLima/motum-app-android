@@ -2,16 +2,12 @@ package dev.felima.motum.ui.components
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateContentSize
-import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsHoveredAsState
-import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -42,8 +38,9 @@ import dev.felima.motum.R
 import dev.felima.motum.UpdateStatus
 import dev.felima.motum.data.remote.dto.VersionDto
 import kotlinx.coroutines.delay
+import kotlin.time.Duration.Companion.milliseconds
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun UpdateModal(
     status: UpdateStatus,
@@ -53,6 +50,8 @@ fun UpdateModal(
     onStatusChange: (UpdateStatus) -> Unit,
     onDismiss: () -> Unit
 ) {
+    val motionScheme = MaterialTheme.motionScheme
+
     val sheetState = rememberBottomSheetState(
         initialValue = SheetValue.Hidden,
         enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded)
@@ -60,7 +59,7 @@ fun UpdateModal(
 
     LaunchedEffect(progress, status) {
         if (progress >= 1.0f && status == UpdateStatus.DOWNLOADING) {
-            delay(500)
+            delay(500.milliseconds)
             onStatusChange(UpdateStatus.READY_TO_INSTALL)
         }
     }
@@ -80,7 +79,9 @@ fun UpdateModal(
         AnimatedContent(
             targetState = status,
             transitionSpec = {
-                fadeIn(tween(300)) togetherWith fadeOut(tween(300))
+                (fadeIn(motionScheme.defaultEffectsSpec()) +
+                        scaleIn(initialScale = 0.96f, animationSpec = motionScheme.defaultSpatialSpec()))
+                    .togetherWith(fadeOut(motionScheme.fastEffectsSpec()))
             },
             label = "UpdateModalTransitions"
         ) { currentStatus ->
@@ -182,7 +183,7 @@ fun UpdateAvailableContent(
         shape = RoundedCornerShape(16.dp),
         modifier = Modifier
             .fillMaxWidth()
-            .animateContentSize()
+            .animateContentSize(animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec())
     ) {
         Column(modifier = Modifier.padding(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 8.dp)) {
             versionInfo?.updateSummary?.let { summary ->
@@ -281,43 +282,23 @@ fun UpdateAvailableContent(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
-        val dismissInteractionSource = remember { MutableInteractionSource() }
-        val isDismissPressed by dismissInteractionSource.collectIsPressedAsState()
-        val isDismissHovered by dismissInteractionSource.collectIsHoveredAsState()
-        val dismissCornerRadius by animateDpAsState(
-            targetValue = if (isDismissPressed || isDismissHovered) 12.dp else 50.dp,
-            animationSpec = tween(250),
-            label = "DismissCornerRadiusAnimation"
-        )
         OutlinedButton(
             onClick = onDismiss,
-            interactionSource = dismissInteractionSource,
-            shape = RoundedCornerShape(dismissCornerRadius),
+            shapes = ButtonDefaults.shapes()
         ) {
             Text(stringResource(R.string.updater_button_dismiss), color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
 
-        val updateInteractionSource = remember { MutableInteractionSource() }
-        val isUpdatePressed by updateInteractionSource.collectIsPressedAsState()
-        val isUpdateHovered by updateInteractionSource.collectIsHoveredAsState()
-
-        val updateCornerRadius by animateDpAsState(
-            targetValue = if (isUpdatePressed || isUpdateHovered) 12.dp else 50.dp,
-            animationSpec = tween(250),
-            label = "UpdateCornerRadiusAnimation"
-        )
         Button(
             onClick = onUpdateClick,
             enabled = !isIncompatible,
-            interactionSource = updateInteractionSource,
-            shape = RoundedCornerShape(updateCornerRadius),
+            shapes = ButtonDefaults.shapes()
         ) {
             Text(stringResource(R.string.updater_button_update))
         }
     }
 }
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun UpdateDownloadingContent(progress: Float, currentStage: String) {
     Icon(
@@ -336,7 +317,7 @@ fun UpdateDownloadingContent(progress: Float, currentStage: String) {
 
     val animatedProgress by animateFloatAsState(
         targetValue = progress,
-        animationSpec = tween(durationMillis = 1000),
+        animationSpec = MaterialTheme.motionScheme.slowEffectsSpec(),
         label = "ProgressAnimation"
     )
     LinearWavyProgressIndicator(
@@ -388,19 +369,9 @@ fun UpdateReadyContent(onDismiss: () -> Unit) {
     )
     Spacer(modifier = Modifier.height(32.dp))
 
-    val finalInteractionSource = remember { MutableInteractionSource() }
-    val isFinalPressed by finalInteractionSource.collectIsPressedAsState()
-    val isFinalHovered by finalInteractionSource.collectIsHoveredAsState()
-    val finalCornerRadius by animateDpAsState(
-        targetValue = if (isFinalPressed || isFinalHovered) 12.dp else 50.dp,
-        animationSpec = tween(250),
-        label = "FinalCornerRadiusAnimation"
-    )
-
     Button(
         onClick = onDismiss,
-        interactionSource = finalInteractionSource,
-        shape = RoundedCornerShape(finalCornerRadius),
+        shapes = ButtonDefaults.shapes(),
         modifier = Modifier.fillMaxWidth()
     ) {
         Text(stringResource(R.string.updater_button_complete))
@@ -435,35 +406,17 @@ fun UpdateFailedContent(onDismiss: () -> Unit, onRetry: () -> Unit) {
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
-        val dismissInteractionSource = remember { MutableInteractionSource() }
-        val isDismissPressed by dismissInteractionSource.collectIsPressedAsState()
-        val isDismissHovered by dismissInteractionSource.collectIsHoveredAsState()
-        val dismissCornerRadius by animateDpAsState(
-            targetValue = if (isDismissPressed || isDismissHovered) 12.dp else 50.dp,
-            animationSpec = tween(250),
-            label = "DismissCornerRadiusAnimation"
-        )
         OutlinedButton(
             onClick = onDismiss,
-            interactionSource = dismissInteractionSource,
-            shape = RoundedCornerShape(dismissCornerRadius),
+            shapes = ButtonDefaults.shapes()
         ) {
             Text(stringResource(R.string.updater_button_dismiss), color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
 
-        val retryInteractionSource = remember { MutableInteractionSource() }
-        val isRetryPressed by retryInteractionSource.collectIsPressedAsState()
-        val isRetryHovered by retryInteractionSource.collectIsHoveredAsState()
-        val retryCornerRadius by animateDpAsState(
-            targetValue = if (isRetryPressed || isRetryHovered) 12.dp else 50.dp,
-            animationSpec = tween(250),
-            label = "RetryCornerRadiusAnimation"
-        )
         Button(
             onClick = onRetry,
-            interactionSource = retryInteractionSource,
-            shape = RoundedCornerShape(retryCornerRadius),
-            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
+            shapes = ButtonDefaults.shapes(),
+            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
         ) {
             Text(stringResource(R.string.updater_button_retry))
         }

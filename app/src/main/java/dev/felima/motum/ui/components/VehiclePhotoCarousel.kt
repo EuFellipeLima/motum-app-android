@@ -2,9 +2,9 @@ package dev.felima.motum.ui.components
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
@@ -18,8 +18,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsHoveredAsState
-import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -42,6 +40,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.OpenInNew
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.outlined.BrokenImage
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
@@ -54,10 +53,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -88,6 +87,7 @@ import coil3.compose.SubcomposeAsyncImageContent
 import dev.felima.motum.R
 import dev.felima.motum.ui.theme.MotumTheme
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlin.math.abs
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -240,17 +240,21 @@ private fun VehiclePhotoViewer(
             if (closingByButton) {
                 delay(220.milliseconds)
                 visible = false
-                delay(180.milliseconds)
+                delay(260.milliseconds)
                 onDismiss()
             }
         }
 
         BackHandler(onBack = triggerButtonDismiss)
 
+        val motionScheme = MaterialTheme.motionScheme
+
         AnimatedVisibility(
             visible = visible,
-            enter = fadeIn(tween(200)) + scaleIn(initialScale = 0.92f, animationSpec = tween(220)),
-            exit = fadeOut(tween(180)) + scaleOut(targetScale = 0.92f, animationSpec = tween(180)),
+            enter = fadeIn(motionScheme.fastEffectsSpec()) +
+                    scaleIn(initialScale = 0.85f, animationSpec = motionScheme.defaultSpatialSpec()),
+            exit = fadeOut(motionScheme.fastEffectsSpec()) +
+                    scaleOut(targetScale = 0.92f, animationSpec = motionScheme.fastSpatialSpec()),
             modifier = modifier.fillMaxSize()
         ) {
             val uriHandler = LocalUriHandler.current
@@ -259,21 +263,17 @@ private fun VehiclePhotoViewer(
             val pagerState = rememberPagerState(initialPage = initialIndex) { photos.size }
             val activePhoto = photos[pagerState.currentPage]
 
-            var rawOffsetY by remember { mutableFloatStateOf(0f) }
             var isDragging by remember { mutableStateOf(false) }
             var axisLocked by remember { mutableStateOf(false) }
             var horizontalGesture by remember { mutableStateOf(false) }
 
-            val returnOffsetY by animateFloatAsState(
-                targetValue = 0f,
-                animationSpec = tween(180),
-                label = "ViewerReturnOffsetY"
-            )
-            val currentOffsetY = if (isDragging) rawOffsetY else returnOffsetY
+            val scope = rememberCoroutineScope()
+            val offsetY = remember { Animatable(0f) }
+            val currentOffsetY = offsetY.value
 
             val closingFraction by animateFloatAsState(
                 targetValue = if (closingByButton) 1f else 0f,
-                animationSpec = tween(durationMillis = 220),
+                animationSpec = motionScheme.fastEffectsSpec(),
                 label = "ViewerClosingFraction"
             )
 
@@ -285,15 +285,6 @@ private fun VehiclePhotoViewer(
             val backdropAlpha = (0.94f * (1f - cornerFactor * 0.65f)).coerceIn(0.2f, 0.94f)
             val imageScale = (1f - cornerFactor * 0.16f).coerceIn(0.84f, 1f)
             val chromeAlpha = (1f - cornerFactor * 1.4f).coerceIn(0f, 1f)
-
-            val closeInteractionSource = remember { MutableInteractionSource() }
-            val isClosePressed by closeInteractionSource.collectIsPressedAsState()
-            val isCloseHovered by closeInteractionSource.collectIsHoveredAsState()
-            val closeCornerRadius by animateDpAsState(
-                targetValue = if (isClosePressed || isCloseHovered) 12.dp else 50.dp,
-                animationSpec = tween(durationMillis = 250),
-                label = "CloseButtonCornerRadius"
-            )
 
             Box(
                 modifier = Modifier
@@ -324,22 +315,35 @@ private fun VehiclePhotoViewer(
                                         axisLocked = false
                                         horizontalGesture = false
                                         if (!pagerState.isScrollInProgress) {
-                                            rawOffsetY = 0f
+                                            scope.launch { offsetY.stop() }
                                         }
                                     },
                                     onDragEnd = {
-                                        val shouldDismiss = isDragging && abs(rawOffsetY) > dismissThresholdPx
+                                        val shouldDismiss = isDragging && abs(offsetY.value) > dismissThresholdPx
                                         isDragging = false
                                         axisLocked = false
                                         horizontalGesture = false
-                                        rawOffsetY = 0f
-                                        if (shouldDismiss) triggerDragDismiss()
+                                        if (shouldDismiss) {
+                                            triggerDragDismiss()
+                                        } else {
+                                            scope.launch {
+                                                offsetY.animateTo(
+                                                    targetValue = 0f,
+                                                    animationSpec = motionScheme.defaultSpatialSpec()
+                                                )
+                                            }
+                                        }
                                     },
                                     onDragCancel = {
                                         isDragging = false
                                         axisLocked = false
                                         horizontalGesture = false
-                                        rawOffsetY = 0f
+                                        scope.launch {
+                                            offsetY.animateTo(
+                                                targetValue = 0f,
+                                                animationSpec = motionScheme.defaultSpatialSpec()
+                                            )
+                                        }
                                     },
                                     onVerticalDrag = { change, dragAmount ->
                                         if (horizontalGesture || pagerState.isScrollInProgress) {
@@ -357,7 +361,7 @@ private fun VehiclePhotoViewer(
                                         }
                                         if (isDragging) {
                                             change.consume()
-                                            rawOffsetY += dragAmount
+                                            scope.launch { offsetY.snapTo(offsetY.value + dragAmount) }
                                         }
                                     }
                                 )
@@ -505,8 +509,7 @@ private fun VehiclePhotoViewer(
 
                 FilledTonalIconButton(
                     onClick = triggerButtonDismiss,
-                    interactionSource = closeInteractionSource,
-                    shape = RoundedCornerShape(closeCornerRadius),
+                    shapes = IconButtonDefaults.shapes(),
                     colors = IconButtonDefaults.filledTonalIconButtonColors(
                         containerColor = MaterialTheme.colorScheme.secondaryContainer,
                         contentColor = MaterialTheme.colorScheme.onSecondaryContainer

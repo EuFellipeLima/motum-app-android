@@ -6,8 +6,12 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.Crossfade
-import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -36,6 +40,7 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.NavigationItemIconPosition
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.ShortNavigationBar
@@ -96,7 +101,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             val prefs = getSharedPreferences("motum_prefs", Context.MODE_PRIVATE)
 
-            var themePref by remember { mutableIntStateOf(prefs.getInt("selected_theme", 0))  }
+            var themePref by remember { mutableIntStateOf(prefs.getInt("selected_theme", 0)) }
             var currentTab by rememberSaveable { mutableIntStateOf(0) }
 
             val isSystemDark = isSystemInDarkTheme()
@@ -105,23 +110,25 @@ class MainActivity : ComponentActivity() {
                 2 -> true
                 else -> isSystemDark
             }
+            val themeTransitionSpec = remember { MotionScheme.expressive().slowEffectsSpec<Float>() }
+
             Crossfade(
                 targetState = useDarkTheme,
-                animationSpec = tween(500),
+                animationSpec = themeTransitionSpec,
                 label = "ThemeTransition"
             ) { animatedDarkTheme ->
                 MotumTheme(darkTheme = animatedDarkTheme) {
-                     MotumMainScreen(
-                         currentTheme = themePref,
-                         selectedTab = currentTab,
-                         onTabChange = { currentTab = it},
-                         onThemeChange = { newTheme ->
+                    MotumMainScreen(
+                        currentTheme = themePref,
+                        selectedTab = currentTab,
+                        onTabChange = { currentTab = it },
+                        onThemeChange = { newTheme ->
                             themePref = newTheme
                             prefs.edit { putInt("selected_theme", newTheme) }
-                         },
-                         viewModel = viewModel,
-                         vehiclesViewModel = vehiclesViewModel
-                     )
+                        },
+                        viewModel = viewModel,
+                        vehiclesViewModel = vehiclesViewModel
+                    )
                 }
             }
         }
@@ -132,7 +139,7 @@ enum class UpdateStatus {
     IDLE, AVAILABLE, INCOMPATIBLE, DOWNLOADING, READY_TO_INSTALL, FAILED
 }
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MotumMainScreen(
     currentTheme: Int,
@@ -142,6 +149,7 @@ fun MotumMainScreen(
     viewModel: MotumViewModel?,
     vehiclesViewModel: VehiclesViewModel?
 ) {
+    val motionScheme = MaterialTheme.motionScheme
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
 
     val configuration = LocalConfiguration.current
@@ -216,18 +224,18 @@ fun MotumMainScreen(
                     containerColor = MaterialTheme.colorScheme.surface
                 ),
                 header = {
-                        IconButton(
-                            onClick = { scope.launch { railState.toggle() } },
-                            modifier = Modifier
-                                .statusBarsPadding()
-                                .padding(top = 12.dp, bottom = 12.dp, start = 24.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Menu,
-                                contentDescription = "Toggle Menu",
-                                tint = MaterialTheme.colorScheme.onSurface
-                            )
-                        }
+                    IconButton(
+                        onClick = { scope.launch { railState.toggle() } },
+                        modifier = Modifier
+                            .statusBarsPadding()
+                            .padding(top = 12.dp, bottom = 12.dp, start = 24.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Menu,
+                            contentDescription = "Toggle Menu",
+                            tint = MaterialTheme.colorScheme.onSurface
+                        )
+                    }
                 }
             ) {
 
@@ -242,7 +250,6 @@ fun MotumMainScreen(
                             if (selectedTab == 0) Icons.Filled.DirectionsCar else Icons.Outlined.DirectionsCar,
                             "Vehicles"
                         )
-
                     },
                     label = { Text(stringResource(id = R.string.tab_vehicles)) }
                 )
@@ -266,8 +273,8 @@ fun MotumMainScreen(
                         Icon(
                             if (selectedTab == 2) Icons.Filled.AccountTree else Icons.Outlined.AccountTree,
                             "Platforms"
-                            )
-                        },
+                        )
+                    },
                     label = { Text(stringResource(id = R.string.tab_platforms)) }
                 )
                 WideNavigationRailItem(
@@ -351,6 +358,7 @@ fun MotumMainScreen(
                             icon = {
                                 Crossfade(
                                     targetState = selectedTab == 0,
+                                    animationSpec = motionScheme.fastEffectsSpec(),
                                     label = "VehiclesIconAnimation"
                                 ) { isSelected ->
                                     Icon(
@@ -368,6 +376,7 @@ fun MotumMainScreen(
                             icon = {
                                 Crossfade(
                                     targetState = selectedTab == 1,
+                                    animationSpec = motionScheme.fastEffectsSpec(),
                                     label = "EnginesIconAnimation"
                                 ) { isSelected ->
                                     Icon(
@@ -385,6 +394,7 @@ fun MotumMainScreen(
                             icon = {
                                 Crossfade(
                                     targetState = selectedTab == 2,
+                                    animationSpec = motionScheme.fastEffectsSpec(),
                                     label = "PlatformsIconAnimation"
                                 ) { isSelected ->
                                     Icon(
@@ -402,6 +412,7 @@ fun MotumMainScreen(
                             icon = {
                                 Crossfade(
                                     targetState = selectedTab == 3,
+                                    animationSpec = motionScheme.fastEffectsSpec(),
                                     label = "SettingsIconAnimation"
                                 ) { isSelected ->
                                     Icon(
@@ -422,23 +433,33 @@ fun MotumMainScreen(
                     .padding(innerPadding)
                     .nestedScroll(scrollBehavior.nestedScrollConnection)
             ) {
-                when (selectedTab) {
-                    0 -> dev.felima.motum.ui.screens.VehiclesScreen(viewModel = vehiclesViewModel!!)
+                AnimatedContent(
+                    targetState = selectedTab,
+                    transitionSpec = {
+                        (fadeIn(motionScheme.defaultEffectsSpec()) +
+                                scaleIn(initialScale = 0.96f, animationSpec = motionScheme.defaultSpatialSpec()))
+                            .togetherWith(fadeOut(motionScheme.fastEffectsSpec()))
+                    },
+                    label = "MainTabTransition"
+                ) { tab ->
+                    when (tab) {
+                        0 -> dev.felima.motum.ui.screens.VehiclesScreen(viewModel = vehiclesViewModel!!)
 
-                    1 -> Text(
-                        stringResource(R.string.coming_soon_engines),
-                        modifier = Modifier.padding(16.dp)
-                    )
+                        1 -> Text(
+                            stringResource(R.string.coming_soon_engines),
+                            modifier = Modifier.padding(16.dp)
+                        )
 
-                    2 -> Text(
-                        stringResource(R.string.coming_soon_platforms),
-                        modifier = Modifier.padding(16.dp)
-                    )
+                        2 -> Text(
+                            stringResource(R.string.coming_soon_platforms),
+                            modifier = Modifier.padding(16.dp)
+                        )
 
-                    3 -> dev.felima.motum.ui.screens.SettingsScreen(
-                        currentTheme = currentTheme,
-                        onThemeChange = onThemeChange
-                    )
+                        3 -> dev.felima.motum.ui.screens.SettingsScreen(
+                            currentTheme = currentTheme,
+                            onThemeChange = onThemeChange
+                        )
+                    }
                 }
             }
         }

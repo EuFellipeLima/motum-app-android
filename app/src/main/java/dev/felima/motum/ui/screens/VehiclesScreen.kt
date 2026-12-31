@@ -1,8 +1,11 @@
 package dev.felima.motum.ui.screens
 
 import android.annotation.SuppressLint
+import androidx.activity.BackEventCompat
 import androidx.compose.animation.AnimatedContentTransitionScope
-import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -25,6 +28,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
@@ -49,7 +53,6 @@ import dev.felima.motum.utils.UnitConverter
 import dev.felima.motum.utils.getStringFromJsonKey
 import dev.felima.motum.utils.getUnitPrefs
 import kotlinx.coroutines.launch
-import java.util.Locale
 
 data class Brand(val id: String, val name: String, val logoPath: String)
 data class CarModel(val id: String, val name: String, val genCount: Int)
@@ -60,15 +63,69 @@ fun VehiclesScreen(
     viewModel: VehiclesViewModel
 ) {
     val navController = rememberNavController()
+    val motionScheme = MaterialTheme.motionScheme
 
     NavHost(
         navController = navController,
         startDestination = "brands",
         modifier = modifier.fillMaxSize(),
-        enterTransition = { slideIntoContainer(AnimatedContentTransitionScope.SlideDirection.Left, animationSpec = tween(300)) },
-        exitTransition = { slideOutOfContainer(AnimatedContentTransitionScope.SlideDirection.Left, animationSpec = tween(300)) },
-        popEnterTransition = { slideIntoContainer(AnimatedContentTransitionScope.SlideDirection.Right, animationSpec = tween(300)) },
-        popExitTransition = { slideOutOfContainer(AnimatedContentTransitionScope.SlideDirection.Right, animationSpec = tween(300)) }
+        enterTransition = {
+            slideIntoContainer(
+                towards = AnimatedContentTransitionScope.SlideDirection.Left,
+                animationSpec = motionScheme.defaultSpatialSpec(),
+                initialOffset = { it / 5 }
+            ) + fadeIn(motionScheme.defaultEffectsSpec())
+        },
+        exitTransition = {
+            slideOutOfContainer(
+                towards = AnimatedContentTransitionScope.SlideDirection.Left,
+                animationSpec = motionScheme.defaultSpatialSpec(),
+                targetOffset = { it / 5 }
+            ) + fadeOut(motionScheme.fastEffectsSpec())
+        },
+        popEnterTransition = {
+            slideIntoContainer(
+                towards = AnimatedContentTransitionScope.SlideDirection.Right,
+                animationSpec = motionScheme.defaultSpatialSpec(),
+                initialOffset = { it / 5 }
+            ) + fadeIn(motionScheme.defaultEffectsSpec())
+        },
+        popExitTransition = {
+            slideOutOfContainer(
+                towards = AnimatedContentTransitionScope.SlideDirection.Right,
+                animationSpec = motionScheme.defaultSpatialSpec(),
+                targetOffset = { it / 5 }
+            ) + fadeOut(motionScheme.fastEffectsSpec())
+        },
+        predictivePopEnterTransition = { swipeEdge ->
+            val direction = if (swipeEdge == BackEventCompat.EDGE_LEFT) {
+                AnimatedContentTransitionScope.SlideDirection.Right
+            } else {
+                AnimatedContentTransitionScope.SlideDirection.Left
+            }
+            slideIntoContainer(
+                towards = direction,
+                animationSpec = motionScheme.defaultEffectsSpec(),
+                initialOffset = { it / 10 }
+            ) + fadeIn(motionScheme.defaultEffectsSpec())
+        },
+        predictivePopExitTransition = { swipeEdge ->
+            val isFromLeft = swipeEdge == BackEventCompat.EDGE_LEFT
+            val direction = if (isFromLeft) {
+                AnimatedContentTransitionScope.SlideDirection.Right
+            } else {
+                AnimatedContentTransitionScope.SlideDirection.Left
+            }
+            slideOutOfContainer(
+                towards = direction,
+                animationSpec = motionScheme.defaultEffectsSpec(),
+                targetOffset = { it / 5 }
+            ) + scaleOut(
+                targetScale = 0.9f,
+                transformOrigin = TransformOrigin(if (isFromLeft) 1f else 0f, 0.5f),
+                animationSpec = motionScheme.defaultEffectsSpec()
+            ) + fadeOut(motionScheme.fastEffectsSpec())
+        }
     ) {
         composable("brands") {
             val brands by viewModel.brands.collectAsState()
@@ -1141,6 +1198,7 @@ fun TechSpecsView(
                                 if (isWebUrl) {
                                     OutlinedButton(
                                         onClick = { uriHandler.openUri(reference) },
+                                        shapes = ButtonDefaults.shapes(),
                                         modifier = Modifier
                                             .fillMaxWidth()
                                             .padding(vertical = 4.dp)
