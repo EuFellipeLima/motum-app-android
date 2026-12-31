@@ -198,16 +198,6 @@ fun MotumMainScreen(
         viewModel?.checkForUpdates()
     }
 
-    LaunchedEffect(updateInfo) {
-        if (updateInfo != null && viewModel?.hasAutoOpened == false) {
-            updateStatus = UpdateStatus.AVAILABLE
-            showUpdateModal = true
-            viewModel.hasAutoOpened = true
-        } else if (updateInfo != null && viewModel?.hasAutoOpened == true && updateStatus == UpdateStatus.IDLE) {
-            updateStatus = UpdateStatus.AVAILABLE
-        }
-    }
-
     val railState = rememberWideNavigationRailState()
     val scope = rememberCoroutineScope()
 
